@@ -1,0 +1,50 @@
+{
+  "fertility": {
+    "low": {
+      "N": 14.0,
+      "P": 21.0,
+      "K": 18.0
+    },
+    "medium": {
+      "N": 37.0,
+      "P": 51.0,
+      "K": 32.0
+    },
+    "high": {
+      "N": 96.0,
+      "P": 76.0,
+      "K": 54.0
+    }
+  },
+  "soil_types": {
+    "black": {
+      "ph": 7.5,
+      "ph_range": [
+        6.5,
+        8.4
+      ]
+    },
+    "red": {
+      "ph": 6.5,
+      "ph_range": [
+        5.5,
+        7.5
+      ]
+    },
+    "alluvial": {
+      "ph": 7.5,
+      "ph_range": [
+        6.5,
+        8.4
+      ]
+    }
+  },
+  "unknown": {
+    "ph": 6.4
+  },
+  "notes": "Fertility = centres of the lower/middle/upper third of data/Crop_recommendation.csv. pH = middle of the quoted range for the soil type (secondary sources). 'unknown' uses the dataset median.",
+  "sources": [
+    "https://edukemy.com/blog/types-of-soil-in-india-indian-geography-notes/",
+    "https://anantamias.com/soil-types-of-india/"
+  ]
+}

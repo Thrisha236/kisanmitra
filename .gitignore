@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+data/*.csv
+docs/Crop_recommendation.csv
+.ipynb_checkpoints/
+*.log
+
+# Design-tool and assistant files stay on this PC (they include a downloaded binary and local notes).
+.claude/
+.impeccable/

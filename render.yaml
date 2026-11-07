@@ -1,0 +1,12 @@
+# Render Blueprint: builds the Dockerfile in this repo and runs it as a free web service.
+# The Gemini key is NOT stored here: Render asks for LLM_API_KEY in its dashboard when the Blueprint is created.
+services:
+  - type: web
+    name: kisanmitra
+    runtime: docker
+    plan: free
+    region: singapore   # closest to India; a region cannot be changed after creation
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_API_KEY
+        sync: false

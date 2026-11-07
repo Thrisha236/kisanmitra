@@ -1,0 +1,20 @@
+{
+  "best": "random_forest",
+  "results": {
+    "logistic_regression": {
+      "cv_mean": 0.9676,
+      "cv_std": 0.0113,
+      "test_acc": 0.9727
+    },
+    "svm": {
+      "cv_mean": 0.9761,
+      "cv_std": 0.0075,
+      "test_acc": 0.9841
+    },
+    "random_forest": {
+      "cv_mean": 0.9949,
+      "cv_std": 0.0052,
+      "test_acc": 0.9932
+    }
+  }
+}

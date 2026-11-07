@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KisanMitra - AI Crop Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Hind+Guntur:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111111; --muted: #5c5c5c; --shell: 1120px; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --page: #eef2ee; --card: #ffffff; --inset: #f6f7f4; --border: #767676; --line-soft: #dfe3dd; --track: #dcdfd9; --sel-bg: #f1f1ef;
+    --text: #111111; --accent: #141414; --accent-hover: #000000; --on-accent: #ffffff; --accent-text: #111111; --accent2: #7a5200;
+    --good-bg: #1f7a3a; --good-tx: #ffffff; --poor-bg: #b3261e; --poor-tx: #ffffff; --turmeric: #f2b705; --turmeric-dk: #d99f00; --warn-bg: #fff3d1;
+    --shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.28);
+    color-scheme: light;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--page); }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  /* A faded copy of the hero image sits behind the white cards. It is fixed to the screen, so the cards slide over it,
+     and the hero covers it at the top. It reuses the poster the hero already loads, so it costs no extra data. */
+  .sheet-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .sheet-bg::before { content: ""; position: absolute; inset: 0; opacity: .35;
+    background: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260831_223518_f11bfa03-4e65-47e1-a4a7-30e42a7a8c2f.png&w=1920&q=85") center / cover no-repeat; }
+  body {
+    font-family: "Poppins", "Hind Guntur", "Hind", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; caret-color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection { background: #111; color: #fff; }
+  :focus-visible { outline: 3px solid #111; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+  .coords { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .8rem; letter-spacing: .06em; }
+  .sr-only, .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---- hero: sunlit glasshouse jungle video, nothing layered over it ---- */
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; width: 100%; overflow: hidden; display: flex; flex-direction: column; }
+  .hero__bg { position: absolute; inset: 0; z-index: 0; animation: fade-in 1.15s var(--ease) both; background: #cfe0cf; }
+  .hero__bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+  /* A 16:9 clip stretched into a portrait phone would be squeezed three times; crop there instead. */
+  @media (max-aspect-ratio: 1/1) { .hero__bg video { object-fit: cover; } }
+  .hero__inner { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .nav { position: relative; z-index: 70; width: 100%; max-width: var(--shell); margin: 0 auto; padding: 26px 24px 0; display: flex; align-items: center; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 25px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+  .brand svg { width: 30px; height: 30px; display: block; flex: none; }
+  .stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: clamp(18px, 2.4vh, 26px); }
+  /* The language switch is the badge pill. */
+  .badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.94); border: 1px solid rgba(0,0,0,0.07); border-radius: 999px; padding: 5px; }
+  .badge button { width: auto; margin: 0; min-height: 44px; padding: 6px 18px; border-radius: 999px; border: 0; background: transparent; color: #1a1a1a; font-size: 14.5px; font-weight: 500; }
+  .badge button.on { background: #141414; color: #fff; }
+  .headline { margin: 0; font-size: clamp(32px, 5.7vw, 72px); line-height: 1.03; font-weight: 500; letter-spacing: -0.035em; max-width: 18em; text-wrap: balance; text-shadow: 0 0 28px rgba(255,255,255,.55); }
+  html[lang="te"] .headline, html[lang="hi"] .headline, html[lang="te"] .brand, html[lang="hi"] .brand { letter-spacing: 0; }
+  html[lang="te"] .headline, html[lang="hi"] .headline { line-height: 1.32; }
+  .hero-sub { margin: 0; font-size: clamp(14px, 1.35vw, 17.5px); line-height: 1.65; font-weight: 400; color: #2b2b2b; max-width: 56ch; text-shadow: 0 0 18px rgba(255,255,255,.7); }
+  html[lang="te"] .hero-sub, html[lang="hi"] .hero-sub { line-height: 1.8; }
+  /* Frosted card. The blur belongs to the card only, never to the video. */
+  .prompt { width: min(790px, 100%); background: rgba(255,255,255,0.66); -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
+    border: 1px solid rgba(0,0,0,0.06); border-radius: 20px; padding: 22px 20px 16px; text-align: left; box-shadow: var(--shadow); margin-top: clamp(6px, 1.6vh, 16px); }
+  .prompt .lbl { color: #111; }
+  .prompt .status { color: #3a3a3a; }
+
+  /* ---- the working sheet below the hero ---- */
+  .app { max-width: 720px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line-soft); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+  #wizard { position: relative; scroll-margin-top: 16px; }
+  .step-label { position: absolute; top: 18px; right: 20px; margin: 0; font-size: .9rem; font-weight: 500; line-height: 18px; color: var(--muted); white-space: nowrap; }
+  .steps { display: flex; gap: 6px; margin: 0 96px 18px 0; }
+  .steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--track); transition: background .4s var(--ease); }
+  .steps i.on { background: #141414; }
+  h2 { margin: 0 0 4px; font-size: 1.55rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; text-wrap: balance; }
+  html[lang="te"] h2, html[lang="hi"] h2 { letter-spacing: 0; line-height: 1.5; }
+  h2:focus { outline: none; }
+  h3 { margin: 24px 0 6px; font-size: 1.15rem; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: 1rem; }
+  .step { display: none; animation: rise .6s var(--ease) both; }
+  .step.on { display: block; }
+  fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+  fieldset:disabled { opacity: .45; }
+  legend, .lbl { font-weight: 600; padding: 0; margin-bottom: 6px; display: block; }
+  .opts { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  .opts.three { grid-template-columns: 1fr; }
+  @media (min-width: 520px) { .opts.three { grid-template-columns: repeat(3, 1fr); } }
+  .opt { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); cursor: pointer; line-height: 1.35; }
+  .opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #141414; }
+  .opt:has(input:checked) { border-color: #111; background: var(--sel-bg); box-shadow: 0 0 0 1px #111; }
+  input[type=search], input[type=text], select { font: inherit; width: 100%; min-height: 48px; padding: 8px 14px; color: var(--text); background: #fff; border: 1.5px solid var(--border); border-radius: 12px; }
+  input::placeholder { color: #6b6b6b; }
+  .searchrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .searchrow button { width: auto; margin: 0; min-height: 48px; }
+  .matches { display: grid; gap: 6px; margin: 10px 0 0; }
+  .matches button { margin: 0; min-height: 48px; justify-content: flex-start; text-align: left; font-weight: 500; background: #fff; color: var(--text); border: 1px solid rgba(0,0,0,.14); }
+  .matches button:hover { background: #f1f1ef; border-color: #111; }
+  .status { color: var(--muted); font-size: .95rem; margin: 8px 0 0; min-height: 1.4em; }
+  .wx { margin: 14px 0 16px; padding: 14px; border-radius: 14px; background: var(--inset); border: 1px solid var(--line-soft); }
+  .wx b { display: block; margin-bottom: 4px; font-weight: 600; }
+  .wx p { margin: 2px 0; }
+  .wx .small { color: var(--muted); font-size: .9rem; }
+  .wx .coords { display: inline-block; margin: 0 0 8px; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1px solid var(--line-soft); color: var(--text); }
+  details.box { margin: 0 0 16px; border-top: 1px solid var(--line-soft); padding-top: 6px; }
+  details.box > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 500; list-style: none; }
+  details.box > summary::-webkit-details-marker { display: none; }
+  details.box > summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 4px; border-right: 2px solid #111; border-bottom: 2px solid #111; transform: rotate(45deg) translateY(-2px); transition: transform .3s var(--ease); }
+  details.box[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+  .field { margin-bottom: 12px; }
+  .field label { display: flex; justify-content: space-between; gap: 8px; font-weight: 500; margin-bottom: 2px; }
+  .field label span { color: var(--accent2); text-align: right; }
+  .field small { color: var(--muted); display: block; font-size: .9rem; }
+  /* Own track so the unfilled part has an edge (3:1) instead of the browser's low-contrast grey. */
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; accent-color: #141414; }
+  input[type=range]::-webkit-slider-runnable-track { box-sizing: border-box; height: 12px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: linear-gradient(#141414, #141414) 0 / var(--p, 50%) 100% no-repeat, var(--track); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: #141414; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #141414; }
+  input[type=range]::-moz-range-track { box-sizing: border-box; height: 12px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--track); }
+  input[type=range]::-moz-range-progress { height: 9px; border-radius: 6px; background: #141414; }
+  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #141414; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #141414; }
+  button, .btn { font: inherit; font-weight: 500; border-radius: 10px; cursor: pointer; border: 0; width: 100%; min-height: 52px; padding: 13px 22px; margin-top: 8px; transition: transform .18s ease, background .18s ease; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; text-decoration: none; }
+  button.primary, .btn.primary { background: var(--accent); color: var(--on-accent); }
+  button.ghost, .btn.ghost { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+  @media (hover: hover) { button.primary:hover:not(:disabled), .btn.primary:hover { background: var(--accent-hover); } button:hover:not(:disabled), .btn:hover { transform: translateY(-1px); } }
+  button:disabled { opacity: .55; cursor: wait; }
+  .nav-row, .nav2 { display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: 10px; }
+  .nav2 button { padding-inline: 10px; }
+  .linkbtn { width: auto; min-height: 44px; margin: 4px 0 0; padding: 8px 4px; background: none; border: 0; color: var(--text); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; }
+  .hero-res { padding: 4px 0 18px; border-bottom: 1px solid var(--line-soft); animation: rise .7s var(--ease) both; }
+  .hero-name { font-size: clamp(2.2rem, 9vw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; color: var(--text); }
+  html[lang="te"] .hero-name, html[lang="hi"] .hero-name { letter-spacing: 0; line-height: 1.4; }
+  .chip-v { display: inline-block; margin: 2px 0 8px; padding: 2px 14px; border-radius: 999px; font-weight: 600; font-size: 1rem; background: var(--good-bg); color: var(--good-tx); border: 2px solid transparent; }
+  .chip-v.maybe { background: var(--turmeric); color: #111; }
+  .chip-v.unsure { background: var(--warn-bg); color: var(--accent2); border-color: var(--turmeric-dk); }
+  .chip-v.poor { background: var(--poor-bg); color: var(--poor-tx); }
+  .chip-v.less { background: transparent; color: var(--muted); border-color: var(--border); }
+  .hero-res p, .notes p { margin: 6px 0 0; color: var(--muted); }
+  .hero-res .low { display: flex; gap: 8px; align-items: flex-start; color: var(--accent2); font-weight: 500; line-height: 1.5; text-wrap: balance; }
+  .hero-res .low svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+  .listen-row { margin: 16px 0 4px; }
+  .listen-row button { margin-top: 0; }
+  #listen svg { width: 22px; height: 22px; flex: none; }
+  .advice { white-space: pre-wrap; line-height: 1.65; min-height: 3em; max-width: 70ch; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .actions .btn, .actions button { margin-top: 0; }
+  .alts { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .alt { padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--inset); }
+  .alt b { display: block; overflow-wrap: anywhere; font-weight: 600; }
+  .alt .chip-v { font-size: .9rem; margin: 4px 0 0; padding: 0 10px; }
+  .box-out { margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--inset); border: 1px solid var(--line-soft); }
+  .box-out .row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); font-size: .95rem; }
+  .box-out .row:last-of-type { border-bottom: 0; }
+  .row .st { font-weight: 600; white-space: nowrap; }
+  .row .st.low, .row .st.high { color: var(--accent2); }
+  .row small { display: block; color: var(--muted); }
+  .bar { box-sizing: border-box; height: 12px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--track); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #141414; transition: width 1s var(--ease); }
+  .imp { display: grid; grid-template-columns: minmax(80px, 110px) 1fr 42px; gap: 8px; align-items: center; font-size: .9rem; margin: 5px 0; }
+  .imp em { font-style: normal; color: var(--muted); text-align: right; }
+  .detail-h { margin: 14px 0 4px; font-size: 1rem; font-weight: 600; }
+  .vals { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: .92rem; }
+  .vals span:nth-child(even) { color: var(--accent2); text-align: right; }
+  ul.assume { margin: 6px 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
+  .note { color: var(--muted); font-size: .9rem; margin-top: 12px; }
+  .err { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); border: 1.5px solid var(--turmeric-dk); }
+  .err p { margin: 0 0 4px; line-height: 1.5; }
+  .err p:focus { outline: none; }
+  .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+
+  @keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  .rise { animation: rise 0.9s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
+  @media (max-width: 640px) {
+    .hero { min-height: 560px; }
+    .nav { padding: 18px 20px 0; }
+    .brand { font-size: 21px; } .brand svg { width: 25px; height: 25px; }
+    .stage { padding: 16px 18px 22px; gap: 16px; }
+    .headline { font-size: clamp(27px, 7.6vw, 36px); letter-spacing: -0.03em; }
+    .hero-sub { font-size: 14px; line-height: 1.6; }
+    .badge button { padding: 6px 14px; font-size: 13.5px; }
+    .prompt { border-radius: 17px; padding: 16px 14px 12px; }
+    input[type=search] { font-size: 16px; }
+  }
+  @media (max-height: 560px) and (orientation: landscape) { .hero { min-height: 100svh; } .stage { padding-block: 34px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__bg video { display: none; }
+    .hero__bg, .rise, .step, .hero-res { animation: none !important; }
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet-bg" aria-hidden="true"></div>
+<section class="hero">
+  <div class="hero__bg">
+    <video id="hero-video" muted loop playsinline preload="none" poster="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260831_223518_f11bfa03-4e65-47e1-a4a7-30e42a7a8c2f.png&amp;w=1920&amp;q=85"></video>
+  </div>
+  <div class="hero__inner">
+    <header class="nav">
+      <a class="brand" href="#">
+        <svg class="rise" style="--i:0" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2.5 29.5 16 16 29.5 2.5 16 16 2.5Z" stroke="#141414" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9.5 22.5 16 16 22.5 9.5 16 16 9.5Z" fill="#141414"/></svg>
+        <span class="rise" style="--i:1" id="t-title"></span>
+      </a>
+    </header>
+    <div class="stage">
+      <div class="badge rise" style="--i:3" id="langbar" role="group" aria-label="Language"></div>
+      <h1 class="headline rise" style="--i:5" id="t-tagline"></h1>
+      <p class="hero-sub rise" style="--i:7" id="t-sub"></p>
+      <div class="prompt rise" style="--i:9">
+        <form id="placeform" autocomplete="off">
+          <label class="lbl" for="q" id="t-place-label"></label>
+          <div class="searchrow"><input type="search" id="q" maxlength="60" enterkeyhint="search"><button type="submit" class="primary" id="find"></button></div>
+        </form>
+        <div class="status" id="place-status" role="status"></div>
+        <div class="matches" id="matches"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="app">
+
+  <main class="card" id="wizard">
+    <p class="step-label" id="step-label"></p>
+    <div class="steps" id="steps" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <!-- Step 1: place, season, water, weather -->
+    <div class="step" data-step="1">
+      <h2 id="t-place"></h2><p class="sub" id="t-place-sub"></p>
+      
+      <div class="wx" id="wx" hidden></div>
+      <fieldset style="margin-top:14px"><legend id="t-season-q"></legend><div class="opts three" id="season-opts"></div></fieldset>
+      <fieldset><legend id="t-water-q"></legend><div class="opts" id="water-opts"></div></fieldset>
+      <details class="box" id="manual-wx"><summary id="t-wx-manual"></summary><div id="weather-fields"></div></details>
+      <div class="err" id="err1" role="alert" hidden><p id="err1-msg"></p></div>
+      <button class="primary" id="to-soil"></button>
+    </div>
+
+    <!-- Step 2: soil -->
+    <div class="step" data-step="2">
+      <h2 id="t-soil"></h2><p class="sub" id="t-soil-sub"></p>
+      <div id="soil-opts">
+        <fieldset><legend id="t-soiltype-q"></legend><div class="opts" id="soiltype-opts"></div></fieldset>
+        <fieldset><legend id="t-fert-q"></legend><div class="opts" id="fert-opts"></div></fieldset>
+      </div>
+      <details class="box" id="exact"><summary id="t-exact"></summary><p class="note" id="t-exact-note"></p><div id="soil-fields"></div></details>
+      <div class="err" id="err2" role="alert" hidden><p id="err2-msg"></p></div>
+      <div class="nav2"><button class="ghost" data-back></button><button class="primary" id="go"></button></div>
+    </div>
+
+    <!-- Step 3: result -->
+    <div class="step" data-step="3">
+      <h2 id="t-result"></h2>
+      <div class="hero-res" id="hero"></div>
+      <div class="listen-row"><button class="primary" id="listen" disabled></button><div class="note" id="listen-status" role="status"></div></div>
+      <button type="button" class="linkbtn" id="change"></button>
+      <h3 id="t-advice"></h3>
+      <div class="advice" id="advice" aria-live="polite"></div>
+      <div class="err" id="adv-err" role="alert" hidden><p id="adv-err-msg"></p><button type="button" class="ghost" id="adv-retry"></button></div>
+      <div class="actions" id="share-row">
+        <a class="btn primary" id="share" target="_blank" rel="noopener noreferrer"></a>
+        <button type="button" class="ghost" id="copy"></button>
+      </div>
+      <h3 id="t-alts"></h3>
+      <div class="alts" id="alts"></div>
+      <div class="notes" id="notes"></div>
+
+      <h3 id="t-check"></h3><p class="sub" id="t-check-sub"></p>
+      <label class="lbl sr" for="crop-pick" id="t-check-label"></label>
+      <select id="crop-pick"></select>
+      <button class="primary" id="check-btn"></button>
+      <div class="err" id="chk-err" role="alert" hidden><p id="chk-err-msg"></p></div>
+      <div class="box-out" id="check-out" hidden></div>
+
+      <h3 id="t-ask"></h3><p class="sub" id="t-ask-sub"></p>
+      <form id="askform" autocomplete="off">
+        <label class="lbl sr" for="ask-q" id="t-ask-label"></label>
+        <input type="text" id="ask-q" maxlength="200">
+        <button class="primary" type="submit" id="ask-btn"></button>
+      </form>
+      <div class="err" id="ask-err" role="alert" hidden><p id="ask-err-msg"></p></div>
+      <div class="box-out advice" id="ask-out" hidden aria-live="polite"></div>
+
+      <details class="box" style="margin-top:22px"><summary id="t-details"></summary><div id="details"></div></details>
+      <div class="note" id="t-disclaimer"></div>
+      <button class="ghost" id="restart"></button>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? "" : o[k]));
+
+// ---------------- translations (Telugu and Hindi wording needs a native speaker's review) ----------------
+const T = {
+  Telugu: {
+    code: "te-IN", name: "తెలుగు", title: "కిసాన్ మిత్ర",
+    tagline: "మీ ప్రాంతం, కాలం, నేల చెప్పండి. సరైన పంటను సూచిస్తాము",
+    stepOf: "దశ {n} / {m}", next: "తదుపరి", back: "వెనుకకు", go: "పంటను సూచించు", theme: "లైట్ థీమ్",
+    placeT: "కాలం మరియు వాతావరణం", placeSub: "కాలం, నీటి వనరు ఎంచుకోండి. మీ ప్రాంతం వాతావరణం ఇక్కడ కనిపిస్తుంది.",
+    sub: "మీ గ్రామం పేరు వెతకండి, కాలం ఎంచుకోండి, నేల గురించి చెప్పండి. ఏ పంట వేయాలో, ఎందుకో మీ భాషలో వివరిస్తాము.",
+    placeLabel: "గ్రామం లేదా జిల్లా", find: "వెతుకు", finding: "వెతుకుతున్నాం", pickPlace: "మీ ప్రాంతాన్ని ఎంచుకోండి:",
+    noPlace: "ఏ ప్రాంతమూ దొరకలేదు. గ్రామం పేరు లేదా దగ్గరి పట్టణం పేరుతో ప్రయత్నించండి.", placePh: "ఉదా: Bidar",
+    placeEnglish: "ఈ పేరు తెలుగు అక్షరాలతో దొరకదు. పేరును ఇంగ్లీష్ అక్షరాలతో రాయండి (ఉదా: Bidar).", placeFail: "ప్రాంతాలను వెతకలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి, లేదా వాతావరణం మీరే ఇవ్వండి.",
+    seasonQ: "కాలం", seasons: ["ఖరీఫ్ (వానాకాలం)", "రబీ (యాసంగి)", "వేసవి"], months: ["జూన్–అక్టోబర్", "నవంబర్–మార్చి", "ఏప్రిల్–మే"],
+    waterQ: "మీ పొలానికి నీరు (ఐచ్ఛికం)", waters: ["వాన నీరే", "బోరు లేదా కాలువ"],
+    wxFor: "{place} వాతావరణం, {season}", wxLine: "{t} °C · తేమ {h}% · నెలకు {r} మి.మీ వర్షం", wxRain7: "రాబోయే 7 రోజుల్లో వర్షం: {mm} మి.మీ",
+    wxWindow: "{a} నుండి {b} వరకు సగటు", wxClamp: "కొన్ని విలువలు మా మోడల్‌కు తెలిసిన పరిధికి వెలుపల ఉన్నాయి, అందుకే సర్దుబాటు చేశాం.",
+    wxFail: "వాతావరణం తేలేకపోయాం. ఇంటర్నెట్ చూడండి, లేదా మీరే ఇవ్వండి.", wxManualT: "వాతావరణం నేనే ఇస్తాను", wxMine: "మీరు ఇచ్చిన వాతావరణం",
+    needWx: "ముందు మీ ప్రాంతాన్ని వెతకండి, లేదా వాతావరణం మీరే ఇవ్వండి.",
+    regionOn: "{region}లో సాధారణంగా పండించే పంటలే చూపిస్తున్నాం (ప్రాథమిక జాబితా, ధృవీకరించలేదు).",
+    regionNone: "{state} కోసం పంటల జాబితా ఇంకా లేదు, కాబట్టి అన్ని పంటలూ పరిగణించాం.",
+    regionDropped: "ప్రాంత జాబితా లేకపోతే మోడల్ మొదటి ఎంపిక {crop} (ఇక్కడ సాధారణంగా పండించరు).",
+    soilT: "మీ నేల", soilSub: "మీ నేల గురించి చెప్పండి. నేల పరీక్ష అవసరం లేదు.", soilTypeQ: "నేల రకం",
+    soilTypes: ["నల్ల రేగడి నేల", "ఎర్ర నేల", "ఒండ్రు నేల", "తెలియదు"], fertQ: "నేల సారం ఎలా ఉంది?", ferts: ["తక్కువ", "మధ్యస్థం", "ఎక్కువ", "తెలియదు"],
+    exactT: "నా దగ్గర నేల పరీక్ష ఉంది (ఖచ్చితమైన విలువలు ఇస్తాను)", exactNote: "ఇది తెరిస్తే పై ఎంపికలకు బదులు ఈ విలువలే వాడతాం.",
+    result: "మీ పొలానికి సరైన పంట",
+    verdict: { good: "బాగా సరిపోతుంది", maybe: "బహుశా", unsure: "ఖచ్చితంగా చెప్పలేము", less: "తక్కువ అవకాశం" },
+    basisOwn: "మీరు ఇచ్చిన వాతావరణం మరియు నేల వివరాల ఆధారంగా",
+    basisFull: "{place} వాతావరణం మరియు మీరు చెప్పిన నేల ఆధారంగా", basisTypical: "కొన్ని వివరాలు లేవు, కాబట్టి సాధారణ విలువలు వాడాం. పూర్తి వివరాలిస్తే సూచన మెరుగుపడుతుంది.",
+    lowConf: "ఖచ్చితంగా చెప్పలేము. దయచేసి మీ వ్యవసాయ అధికారిని అడగండి.",
+    listen: "సలహా వినండి", stop: "ఆపు", listenName: "పంట పేరు వినండి", novoice: "ఈ పరికరంలో తెలుగు వాయిస్ లేదు.",
+    advice: "సలహా", thinking: "ఆలోచిస్తున్నాము", adviceFail: "సలహా ఇప్పుడు అందుబాటులో లేదు. పంట సూచనలు పైన ఉన్నాయి.", retry: "మళ్ళీ ప్రయత్నించు",
+    share: "WhatsAppలో పంపండి", copy: "కాపీ చేయి", copied: "కాపీ అయింది", shareAdvisory: "ఇది సలహా మాత్రమే.", change: "నా వివరాలు మార్చుకుంటాను",
+    alts: "పరిగణించదగిన ఇతర పంటలు",
+    checkT: "నా పంటను పరీక్షించు", checkSub: "ఏదైనా పంట వేయాలనుకుంటున్నారా? దాన్ని ఎంచుకోండి, మీ పొలానికి సరిపోతుందో చూద్దాం.", checkLabel: "పంటను ఎంచుకోండి", checkBtn: "పరీక్షించు",
+    checkVerdict: { good: "బాగా సరిపోతుంది", maybe: "బహుశా", poor: "సరిపోదు" }, st: { low: "తక్కువ", ok: "సరిపోతుంది", high: "ఎక్కువ" },
+    usually: "ఈ పంటకు సాధారణంగా {lo}–{hi}", notRegion: "{region}లో ఈ పంట సాధారణంగా పండించరు (ప్రాథమిక జాబితా).",
+    askT: "ప్రశ్న అడగండి", askSub: "మీ పంట, విత్తనం లేదా సంరక్షణ గురించి అడగండి. ఎరువుల పరిమాణం లేదా పురుగుమందుల గురించి వ్యవసాయ అధికారిని అడగండి.",
+    askLabel: "మీ ప్రశ్న", askPh: "మీ ప్రశ్న రాయండి", askBtn: "అడుగు", askFail: "ఇప్పుడు జవాబు ఇవ్వలేకపోయాం. కొంచెం తర్వాత ప్రయత్నించండి.",
+    detailsT: "వివరాలు (తెలుసుకోవాలనుకునేవారికి)", detConf: "మోడల్ నమ్మకం", detWhy: "సాధారణంగా ఏ విలువలు ముఖ్యం", detValues: "వాడిన విలువలు",
+    assume: [
+      "వాతావరణం: ఎంచుకున్న కాలంలో గత సంవత్సరపు సగటు (Open-Meteo). వర్షం అంటే నెలకు సగటు మి.మీ.",
+      "నేల: మీ మాటలను డేటాసెట్ ఆధారంగా సంఖ్యలుగా మార్చాం. ఇవి అంచనాలు మాత్రమే.",
+      "పంటల జాబితా: ప్రాథమికమైనది, వ్యవసాయ శాఖ ధృవీకరించలేదు.",
+      "మోడల్: 2,200 నమూనాల డేటాపై శిక్షణ పొందింది, మీ జిల్లాలో పరీక్షించలేదు."
+    ],
+    detAttr: "వాతావరణ డేటా: Open-Meteo.com (CC BY 4.0)",
+    disclaimer: "ఇది కేవలం సలహా మాత్రమే. దయచేసి మీ స్థానిక వ్యవసాయ అధికారిని కూడా సంప్రదించండి.", restart: "మళ్ళీ మొదలుపెట్టు",
+    error: "ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి.", offline: "ఇంటర్నెట్ లేదు లేదా చాలా నెమ్మదిగా ఉంది. మీరు ఇచ్చిన వివరాలు అలాగే ఉన్నాయి.",
+    bands: ["తక్కువ", "మధ్యస్థం", "ఎక్కువ"], phBands: ["ఆమ్ల", "తటస్థ", "క్షార"],
+    N: ["నత్రజని (N)", "ఆకుల పెరుగుదలకు"], P: ["భాస్వరం (P)", "వేర్లు, పూత కోసం"], K: ["పొటాషియం (K)", "పంట నాణ్యతకు"],
+    ph: ["నేల pH", "తక్కువ = ఎక్కువ ఆమ్లం"], temperature: ["ఉష్ణోగ్రత °C", "సగటు"], humidity: ["తేమ %", "గాలిలో తేమ"], rainfall: ["వర్షపాతం మి.మీ", "నెలవారీ"],
+    imp: { N: "నత్రజని", P: "భాస్వరం", K: "పొటాషియం", ph: "pH", temperature: "ఉష్ణోగ్రత", humidity: "తేమ", rainfall: "వర్షపాతం" },
+    crops: { rice: "వరి", maize: "మొక్కజొన్న", chickpea: "శనగ", kidneybeans: "రాజ్మా", pigeonpeas: "కందులు", mothbeans: "మోత్ బీన్స్", mungbean: "పెసలు", blackgram: "మినుములు", lentil: "మసూర్ పప్పు", pomegranate: "దానిమ్మ", banana: "అరటి", mango: "మామిడి", grapes: "ద్రాక్ష", watermelon: "పుచ్చకాయ", muskmelon: "ఖర్బూజా", apple: "ఆపిల్", orange: "నారింజ", papaya: "బొప్పాయి", coconut: "కొబ్బరి", cotton: "పత్తి", jute: "జనపనార", coffee: "కాఫీ" }
+  },
+  Hindi: {
+    code: "hi-IN", name: "हिन्दी", title: "किसान मित्र",
+    tagline: "अपना क्षेत्र, मौसम और मिट्टी बताइए। हम सही फसल सुझाएँगे",
+    stepOf: "चरण {n} / {m}", next: "आगे", back: "पीछे", go: "फसल सुझाएँ", theme: "लाइट थीम",
+    placeT: "सीज़न और मौसम", placeSub: "सीज़न और पानी का स्रोत चुनें। आपके क्षेत्र का मौसम यहाँ दिखेगा।",
+    sub: "अपने गाँव का नाम खोजें, सीज़न चुनें और मिट्टी के बारे में बताएँ। हम बताएँगे कि क्या उगाएँ और क्यों, आपकी भाषा में।",
+    placeLabel: "गाँव या ज़िला", find: "खोजें", finding: "खोज रहे हैं", pickPlace: "अपना स्थान चुनें:",
+    noPlace: "कोई स्थान नहीं मिला। गाँव या नज़दीकी कस्बे के नाम से कोशिश करें।", placePh: "जैसे: Bidar",
+    placeEnglish: "हिन्दी अक्षरों में नाम नहीं मिला। कृपया नाम अंग्रेज़ी अक्षरों में लिखें (जैसे: Bidar)।", placeFail: "स्थान नहीं खोज पाए। इंटरनेट जाँचें और फिर कोशिश करें, या मौसम खुद दें।",
+    seasonQ: "मौसम", seasons: ["खरीफ", "रबी", "गर्मी (जायद)"], months: ["जून–अक्टूबर", "नवंबर–मार्च", "अप्रैल–मई"],
+    waterQ: "खेत में पानी (वैकल्पिक)", waters: ["सिर्फ़ बारिश", "बोरवेल या नहर"],
+    wxFor: "{place} का मौसम, {season}", wxLine: "{t} °C · नमी {h}% · {r} मि.मी. बारिश प्रति माह", wxRain7: "अगले 7 दिनों में बारिश: {mm} मि.मी.",
+    wxWindow: "औसत: {a} से {b}", wxClamp: "कुछ मान हमारे मॉडल की जानी हुई सीमा से बाहर थे, इसलिए समायोजित किए गए।",
+    wxFail: "मौसम नहीं मिल पाया। इंटरनेट जाँचें, या खुद दें।", wxManualT: "मौसम मैं खुद दूँगा", wxMine: "आपका दिया मौसम",
+    needWx: "पहले अपना स्थान खोजें, या मौसम खुद दें।",
+    regionOn: "सिर्फ़ {region} में आम तौर पर उगाई जाने वाली फसलें दिखा रहे हैं (शुरुआती सूची, पुष्टि नहीं)।",
+    regionNone: "{state} के लिए फसल सूची अभी नहीं है, इसलिए सभी फसलों पर विचार किया।",
+    regionDropped: "क्षेत्र सूची के बिना मॉडल की पहली पसंद {crop} थी (यहाँ आम तौर पर नहीं उगाई जाती)।",
+    soilT: "आपकी मिट्टी", soilSub: "अपनी मिट्टी के बारे में बताइए। मिट्टी जाँच ज़रूरी नहीं।", soilTypeQ: "मिट्टी का प्रकार",
+    soilTypes: ["काली मिट्टी", "लाल मिट्टी", "जलोढ़ (दोमट) मिट्टी", "पता नहीं"], fertQ: "मिट्टी कितनी उपजाऊ है?", ferts: ["कम", "मध्यम", "ज़्यादा", "पता नहीं"],
+    exactT: "मेरे पास मिट्टी जाँच है (सटीक मान दूँगा)", exactNote: "इसे खोलने पर ऊपर के विकल्पों की जगह ये मान इस्तेमाल होंगे।",
+    result: "आपके खेत के लिए सबसे अच्छी फसल",
+    verdict: { good: "अच्छा मेल", maybe: "शायद", unsure: "पक्का नहीं", less: "कम संभावना" },
+    basisOwn: "आपके दिए मौसम और मिट्टी की जानकारी के आधार पर",
+    basisFull: "{place} के मौसम और आपकी बताई मिट्टी के आधार पर", basisTypical: "कुछ जानकारी नहीं है, इसलिए सामान्य मान लिए गए। पूरी जानकारी देने पर सुझाव बेहतर होगा।",
+    lowConf: "पक्का नहीं कहा जा सकता। कृपया अपने कृषि अधिकारी से पूछें।",
+    listen: "सलाह सुनें", stop: "रोकें", listenName: "फसल का नाम सुनें", novoice: "इस डिवाइस पर हिन्दी आवाज़ उपलब्ध नहीं है।",
+    advice: "सलाह", thinking: "सोच रहे हैं", adviceFail: "सलाह अभी उपलब्ध नहीं है। फसल के सुझाव ऊपर हैं।", retry: "फिर कोशिश करें",
+    share: "WhatsApp पर भेजें", copy: "कॉपी करें", copied: "कॉपी हो गया", shareAdvisory: "यह सिर्फ़ सलाह है।", change: "मेरी जानकारी बदलें",
+    alts: "विचार करने लायक अन्य फसलें",
+    checkT: "मेरी फसल जाँचें", checkSub: "कोई फसल बोना चाहते हैं? उसे चुनें और देखें कि आपके खेत में चलेगी या नहीं।", checkLabel: "फसल चुनें", checkBtn: "जाँचें",
+    checkVerdict: { good: "अच्छा मेल", maybe: "शायद", poor: "ठीक नहीं" }, st: { low: "कम", ok: "ठीक", high: "ज़्यादा" },
+    usually: "इस फसल के लिए आम तौर पर {lo}–{hi}", notRegion: "{region} में यह फसल आम तौर पर नहीं उगाई जाती (शुरुआती सूची)।",
+    askT: "सवाल पूछें", askSub: "अपनी फसल, बुवाई या देखभाल के बारे में पूछें। खाद की मात्रा या कीटनाशक के लिए कृषि अधिकारी से पूछें।",
+    askLabel: "आपका सवाल", askPh: "अपना सवाल लिखें", askBtn: "पूछें", askFail: "अभी जवाब नहीं दे पाए। थोड़ी देर बाद कोशिश करें।",
+    detailsT: "विवरण (जिज्ञासुओं के लिए)", detConf: "मॉडल का भरोसा", detWhy: "आम तौर पर कौन से मान ज़रूरी हैं", detValues: "इस्तेमाल किए गए मान",
+    assume: [
+      "मौसम: चुने हुए मौसम का पिछले साल का औसत (Open-Meteo)। वर्षा यानी प्रति माह औसत मि.मी.",
+      "मिट्टी: आपके शब्दों को डेटासेट के आधार पर संख्याओं में बदला गया। ये अनुमान हैं।",
+      "फसल सूची: शुरुआती सूची है, कृषि विभाग से पुष्टि नहीं।",
+      "मॉडल: 2,200 नमूनों के डेटा पर प्रशिक्षित, आपके ज़िले में परखा नहीं गया।"
+    ],
+    detAttr: "मौसम डेटा: Open-Meteo.com (CC BY 4.0)",
+    disclaimer: "यह केवल सलाह है। कृपया अपने स्थानीय कृषि अधिकारी से भी परामर्श करें।", restart: "फिर से शुरू करें",
+    error: "कुछ गलत हो गया। कृपया फिर कोशिश करें।", offline: "इंटरनेट नहीं है या बहुत धीमा है। आपकी दी गई जानकारी सुरक्षित है।",
+    bands: ["कम", "मध्यम", "ज़्यादा"], phBands: ["अम्लीय", "उदासीन", "क्षारीय"],
+    N: ["नाइट्रोजन (N)", "पत्तियों की बढ़त के लिए"], P: ["फॉस्फोरस (P)", "जड़ और फूल के लिए"], K: ["पोटैशियम (K)", "फसल की गुणवत्ता के लिए"],
+    ph: ["मिट्टी का pH", "कम = ज़्यादा अम्लीय"], temperature: ["तापमान °C", "औसत"], humidity: ["नमी %", "हवा में नमी"], rainfall: ["वर्षा मि.मी.", "मासिक"],
+    imp: { N: "नाइट्रोजन", P: "फॉस्फोरस", K: "पोटैशियम", ph: "pH", temperature: "तापमान", humidity: "नमी", rainfall: "वर्षा" },
+    crops: { rice: "चावल", maize: "मक्का", chickpea: "चना", kidneybeans: "राजमा", pigeonpeas: "अरहर", mothbeans: "मोठ", mungbean: "मूंग", blackgram: "उड़द", lentil: "मसूर", pomegranate: "अनार", banana: "केला", mango: "आम", grapes: "अंगूर", watermelon: "तरबूज", muskmelon: "खरबूजा", apple: "सेब", orange: "संतरा", papaya: "पपीता", coconut: "नारियल", cotton: "कपास", jute: "जूट", coffee: "कॉफी" }
+  },
+  English: {
+    code: "en-IN", name: "English", title: "KisanMitra",
+    tagline: "Tell us your place, season and soil. We suggest the best crop.",
+    stepOf: "Step {n} of {m}", next: "Next", back: "Back", go: "Recommend a crop", theme: "Light theme",
+    placeT: "Season and weather", placeSub: "Choose the season and how your field gets water. The weather for your place appears here.",
+    sub: "Search your village, pick the season and describe your soil. KisanMitra suggests what to grow and explains why, in your language.",
+    placeLabel: "Village or district", find: "Find", finding: "Searching", pickPlace: "Choose your place:",
+    noPlace: "No place found. Try the village name, or the nearest town.", placePh: "e.g. Bidar",
+    placeEnglish: "Names are not found in Telugu or Hindi letters. Please type the place name in English letters (for example: Bidar).", placeFail: "Could not search places. Check your internet and try again, or enter the weather yourself.",
+    seasonQ: "Season", seasons: ["Kharif", "Rabi", "Summer"], months: ["Jun–Oct", "Nov–Mar", "Apr–May"],
+    waterQ: "Water for your field (optional)", waters: ["Rain only", "Borewell or canal"],
+    wxFor: "Weather for {place}, {season}", wxLine: "{t} °C · {h}% humidity · {r} mm rain per month", wxRain7: "Rain expected in the next 7 days: {mm} mm",
+    wxWindow: "Average from {a} to {b}", wxClamp: "Some values were outside the range our model knows, so they were adjusted.",
+    wxFail: "Could not get the weather. Check your internet, or enter it yourself.", wxManualT: "Enter weather myself", wxMine: "Weather you entered",
+    needWx: "Find your place first, or enter the weather yourself.",
+    regionOn: "Showing only crops commonly grown in {region} (starter list, not verified).",
+    regionNone: "No crop list for {state} yet, so all crops were considered.",
+    regionDropped: "Without the region list, the model's top pick was {crop} (not commonly grown here).",
+    soilT: "Your soil", soilSub: "Describe your soil. No soil test needed.", soilTypeQ: "Soil type",
+    soilTypes: ["Black soil", "Red soil", "Alluvial soil", "I don't know"], fertQ: "How fertile is your soil?", ferts: ["Low", "Medium", "High", "I don't know"],
+    exactT: "I have a soil test (enter exact values)", exactNote: "When this is open, these values are used instead of the choices above.",
+    result: "Best crop for your field",
+    verdict: { good: "Good fit", maybe: "Maybe", unsure: "Not sure", less: "Less likely" },
+    basisOwn: "Based on the weather and soil details you gave",
+    basisFull: "Based on weather for {place} and your soil description", basisTypical: "Some details are missing, so typical values were used. Give full details for a better suggestion.",
+    lowConf: "Not certain. Please ask your agriculture officer.",
+    listen: "Listen to the advice", stop: "Stop", listenName: "Hear the crop name", novoice: "No English voice is available on this device.",
+    advice: "Advice", thinking: "Thinking", adviceFail: "Advice is not available right now. The crop suggestions are above.", retry: "Try again",
+    share: "Share on WhatsApp", copy: "Copy", copied: "Copied", shareAdvisory: "Advisory only.", change: "Change my details",
+    alts: "Other crops to consider",
+    checkT: "Check my crop", checkSub: "Planning to grow something? Pick it and see if it suits your field.", checkLabel: "Choose a crop", checkBtn: "Check",
+    checkVerdict: { good: "Good fit", maybe: "Maybe", poor: "Poor fit" }, st: { low: "too low", ok: "OK", high: "too high" },
+    usually: "usually {lo}–{hi} for this crop", notRegion: "This crop is not commonly grown in {region} (starter list).",
+    askT: "Ask a question", askSub: "Ask about your crop, sowing or care. For fertilizer amounts or pesticides, ask your agriculture officer.",
+    askLabel: "Your question", askPh: "Type your question", askBtn: "Ask", askFail: "Could not answer right now. Please try again in a while.",
+    detailsT: "Details (for the curious)", detConf: "Model confidence", detWhy: "Which values matter most in general", detValues: "Values used",
+    assume: [
+      "Weather: the average of last year for the chosen season (Open-Meteo). Rainfall means mm per month on average.",
+      "Soil: your words were turned into numbers using the training data. These are estimates only.",
+      "Crop list: a starter list, not checked by an agriculture department.",
+      "Model: trained on 2,200 records and not tested in your district."
+    ],
+    detAttr: "Weather data: Open-Meteo.com (CC BY 4.0)",
+    disclaimer: "Advisory only. Please also consult your local agriculture officer.", restart: "Start over",
+    error: "Something went wrong. Please try again.", offline: "No internet, or it is too slow. The details you entered are kept.",
+    bands: ["low", "medium", "high"], phBands: ["acidic", "neutral", "alkaline"],
+    N: ["Nitrogen (N)", "Helps leaves grow"], P: ["Phosphorus (P)", "Roots and flowering"], K: ["Potassium (K)", "Crop quality"],
+    ph: ["Soil pH", "Lower = more acidic"], temperature: ["Temperature °C", "Average"], humidity: ["Humidity %", "Moisture in air"], rainfall: ["Rainfall mm", "Monthly"],
+    imp: { N: "Nitrogen", P: "Phosphorus", K: "Potassium", ph: "pH", temperature: "Temperature", humidity: "Humidity", rainfall: "Rainfall" },
+    crops: { rice: "Rice", maize: "Maize", chickpea: "Chickpea", kidneybeans: "Kidney beans", pigeonpeas: "Pigeon peas", mothbeans: "Moth beans", mungbean: "Mung bean", blackgram: "Black gram", lentil: "Lentil", pomegranate: "Pomegranate", banana: "Banana", mango: "Mango", grapes: "Grapes", watermelon: "Watermelon", muskmelon: "Muskmelon", apple: "Apple", orange: "Orange", papaya: "Papaya", coconut: "Coconut", cotton: "Cotton", jute: "Jute", coffee: "Coffee" }
+  }
+};
+
+// ---------------- constants and state ----------------
+const SOIL = ["N", "P", "K", "ph"], WEATHER = ["temperature", "humidity", "rainfall"], FIELDS = [...SOIL, ...WEATHER];
+const SEASON_KEYS = ["kharif", "rabi", "summer"], WATER_KEYS = ["rainfed", "irrigated"];
+const SOILTYPE_KEYS = ["black", "red", "alluvial", "unknown"], FERT_KEYS = ["low", "medium", "high", "unknown"];
+const CROP_KEYS = Object.keys(T.English.crops);
+const RANGES = { N: [0, 140, 1], P: [5, 145, 1], K: [5, 205, 1], ph: [3, 10, 0.1], temperature: [8, 44, 0.5], humidity: [14, 100, 1], rainfall: [20, 300, 1] };
+const DEFAULTS = { N: 37, P: 51, K: 32, ph: 6.4, temperature: 26, humidity: 80, rainfall: 95 };  // dataset medians
+// Low/medium/high are the lower and upper thirds of the training data, so they compare with typical fields.
+const BANDS = { N: [27, 69], P: [37, 61], K: [23, 44], ph: [6.5, 7.5], temperature: [24, 28], humidity: [65, 85], rainfall: [71, 111] };
+const PREDICT_MS = 15000, EXPLAIN_IDLE_MS = 25000, LOOKUP_MS = 15000;
+const BACKEND_FAIL = /^(The advice service is busy|Explanation unavailable)/;
+
+const monthNow = new Date().getMonth() + 1;
+const S = {
+  place: null, season: monthNow >= 6 && monthNow <= 10 ? "kharif" : monthNow === 4 || monthNow === 5 ? "summer" : "rabi",
+  water: null, weather: null, soilType: null, fertility: null, exact: false,
+  slider: { ...DEFAULTS }
+};
+let lang = "Telugu", step = 1, lastRes = null, lastAdvice = "", wxReq = 0, busy = false;
+const t = () => T[lang];
+
+const bandOf = (f, v) => { const [lo, hi] = BANDS[f], words = f === "ph" ? t().phBands : t().bands; return words[v < lo ? 0 : v <= hi ? 1 : 2]; };
+const cropName = c => t().crops[c] || c.charAt(0).toUpperCase() + c.slice(1);
+const seasonName = k => t().seasons[SEASON_KEYS.indexOf(k)];
+const weatherKnown = () => !!S.weather;
+const soilKnown = () => S.exact || (S.soilType && S.soilType !== "unknown" && S.fertility && S.fertility !== "unknown");
+const isTypical = () => !(weatherKnown() && soilKnown());
+
+function payload() {
+  const wx = S.weather || S.slider;
+  const body = { language: lang, temperature: wx.temperature, humidity: wx.humidity, rainfall: wx.rainfall, typical: isTypical(), season: S.season };
+  if (S.exact) SOIL.forEach(f => body[f] = S.slider[f]);
+  else { body.soil_type = S.soilType || "unknown"; body.fertility = S.fertility || "unknown"; }
+  if (S.place) { body.place = S.place.name; if (S.place.region) body.region = S.place.region; }
+  if (S.water) body.water = S.water;
+  if (S.weather && S.weather.rain_next7 != null) body.rain_next7 = S.weather.rain_next7;
+  return body;
+}
+
+// ---------------- building the form ----------------
+function sliderField(f) {
+  const [min, max, st] = RANGES[f], box = h("div", "field");
+  box.innerHTML = `<label for="${f}"><b id="l-${f}"></b><span id="v-${f}"></span></label>
+    <input type="range" id="${f}" aria-labelledby="l-${f}" aria-describedby="h-${f}" min="${min}" max="${max}" step="${st}" value="${S.slider[f]}"><small id="h-${f}"></small>`;
+  return box;
+}
+SOIL.forEach(f => $("soil-fields").append(sliderField(f)));
+WEATHER.forEach(f => $("weather-fields").append(sliderField(f)));
+
+function refreshSlider(f) {
+  const el = $(f), v = parseFloat(el.value), band = bandOf(f, v), lo = +el.min, hi = +el.max;
+  el.style.setProperty("--p", `${(v - lo) / (hi - lo) * 100}%`);
+  $("v-" + f).textContent = `${v} · ${band}`; el.setAttribute("aria-valuetext", `${v}, ${band}`);
+}
+SOIL.forEach(f => $(f).addEventListener("input", () => { S.slider[f] = parseFloat($(f).value); refreshSlider(f); }));
+WEATHER.forEach(f => $(f).addEventListener("input", () => {
+  S.slider[f] = parseFloat($(f).value); refreshSlider(f);
+  // Moving a weather slider means the farmer is giving the weather themselves.
+  S.weather = { ...(S.weather || {}), source: "manual", temperature: S.slider.temperature, humidity: S.slider.humidity, rainfall: S.slider.rainfall, clamped: [] };
+  renderWeather();
+}));
+$("manual-wx").addEventListener("toggle", () => {
+  if ($("manual-wx").open && S.weather) WEATHER.forEach(f => { S.slider[f] = S.weather[f]; $(f).value = S.weather[f]; refreshSlider(f); });
+});
+$("exact").addEventListener("toggle", () => { S.exact = $("exact").open; document.querySelectorAll("#soil-opts fieldset").forEach(fs => { fs.disabled = S.exact; }); });
+
+function radios(host, name, keys, labels, current, onPick) {
+  host.replaceChildren();
+  keys.forEach((k, i) => {
+    const lab = h("label", "opt"), inp = h("input"), txt = h("span", null, labels[i]);
+    inp.type = "radio"; inp.name = name; inp.value = k; inp.checked = current === k;
+    inp.addEventListener("change", () => onPick(k)); lab.append(inp, txt); host.append(lab);
+  });
+}
+function renderOptions() {
+  const tt = t();
+  radios($("season-opts"), "season", SEASON_KEYS, SEASON_KEYS.map((k, i) => `${tt.seasons[i]} (${tt.months[i]})`), S.season, k => { S.season = k; loadWeather(); });
+  radios($("water-opts"), "water", WATER_KEYS, tt.waters, S.water, k => { S.water = k; });
+  radios($("soiltype-opts"), "soiltype", SOILTYPE_KEYS, tt.soilTypes, S.soilType, k => { S.soilType = k; });
+  radios($("fert-opts"), "fert", FERT_KEYS, tt.ferts, S.fertility, k => { S.fertility = k; });
+  const sel = $("crop-pick"), keep = sel.value;
+  sel.replaceChildren(...CROP_KEYS.slice().sort((a, b) => cropName(a).localeCompare(cropName(b), tt.code)).map(k => { const o = h("option", null, cropName(k)); o.value = k; return o; }));
+  if (keep) sel.value = keep;
+}
+
+// ---------------- place and weather ----------------
+const post = (path, body, signal) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+const failText = e => (e instanceof TypeError || e.name === "AbortError") ? t().offline : t().error;
+async function getJson(url) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), LOOKUP_MS);
+  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error(String(r.status)); return await r.json(); }
+  finally { clearTimeout(timer); }
+}
+
+$("placeform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("q").value.trim(); if (q.length < 2) return;
+  $("matches").replaceChildren(); $("place-status").textContent = t().finding + "…"; clearErr("err1");
+  // A new search drops the previous place and its weather, so an old card is never used by mistake.
+  if (S.weather && S.weather.source === "fetched") { wxReq++; S.weather = null; S.place = null; renderWeather(); }
+  try {
+    const { places } = await getJson("/places?q=" + encodeURIComponent(q));
+    // The place service only matches Latin spelling, so a Telugu or Hindi query gets its own hint.
+    $("place-status").textContent = places.length ? t().pickPlace : /[^\u0000-ɏ]/.test(q) ? t().placeEnglish : t().noPlace;
+    places.forEach(p => {
+      const b = h("button", null, [p.name, p.admin2, p.admin1].filter(Boolean).join(", "));
+      b.type = "button"; b.addEventListener("click", () => pickPlace(p)); $("matches").append(b);
+    });
+  } catch (err) { $("place-status").textContent = t().placeFail; }
+});
+function pickPlace(p) {
+  S.place = p; $("matches").replaceChildren(); $("place-status").textContent = ""; $("q").value = p.name;
+  loadWeather(true);
+}
+async function loadWeather(scrollToSheet) {
+  if (!S.place) return;
+  const id = ++wxReq; clearErr("err1");
+  $("wx").hidden = false; $("wx").replaceChildren(h("p", null, t().finding + "…"));
+  try {
+    const w = await getJson(`/weather?lat=${S.place.lat}&lon=${S.place.lon}&season=${S.season}`);
+    if (id !== wxReq) return;  // a newer lookup (another season or place) replaced this one
+    S.weather = { ...w, source: "fetched" };
+    WEATHER.forEach(f => { S.slider[f] = w[f]; $(f).value = w[f]; refreshSlider(f); });
+    renderWeather();
+    // The weather card is the first thing under the hero, so a newly chosen place brings the farmer to it.
+    if (scrollToSheet) $("wizard").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    if (id !== wxReq) return;
+    S.weather = null; $("wx").hidden = true; showErr("err1", t().wxFail);
+  }
+}
+function renderWeather() {
+  const w = S.weather, tt = t(), box = $("wx");
+  if (!w) { box.hidden = true; return; }
+  box.hidden = false; box.replaceChildren();
+  if (w.source === "manual") { box.append(h("b", null, tt.wxMine), h("p", null, fmt(tt.wxLine, { t: w.temperature, h: w.humidity, r: w.rainfall }))); return; }
+  box.append(h("span", "mono coords", `LAT ${S.place.lat.toFixed(2)}° N · LON ${S.place.lon.toFixed(2)}° E`),
+    h("b", null, fmt(tt.wxFor, { place: S.place.name, season: seasonName(S.season) })),
+    h("p", null, fmt(tt.wxLine, { t: w.temperature, h: w.humidity, r: w.rainfall })));
+  if (w.rain_next7 != null) box.append(h("p", null, fmt(tt.wxRain7, { mm: w.rain_next7 })));
+  box.append(h("p", "small", fmt(tt.wxWindow, { a: w.window_start, b: w.window_end })));
+  if (w.clamped && w.clamped.length) box.append(h("p", "small", `${tt.wxClamp} (${w.clamped.map(f => `${tt[f][0]}: ${w.raw[f]} → ${w[f]}`).join(", ")})`));
+  const p = S.place;
+  box.append(h("p", "small", p.region ? fmt(tt.regionOn, { region: p.region }) : fmt(tt.regionNone, { state: p.admin1 || p.name })));
+}
+
+// ---------------- language, steps ----------------
+$("langbar").append(...Object.keys(T).map(k => { const b = h("button", null, T[k].name); b.type = "button"; b.dataset.lang = k; b.lang = T[k].code.slice(0, 2); b.addEventListener("click", () => setLang(k)); return b; }));
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => goto(step - 1)));
+$("to-soil").addEventListener("click", () => { clearErr("err1"); if (!weatherKnown()) return showErr("err1", t().needWx); goto(2); });
+$("change").addEventListener("click", () => { stopSpeech(); goto(1); });
+$("restart").addEventListener("click", () => { stopSpeech(); goto(1); });
+
+function setLang(l) {
+  const changed = l !== lang; lang = l; const tt = t();
+  document.title = tt.title; document.documentElement.lang = tt.code.slice(0, 2);
+  const set = (id, v) => { $(id).textContent = v; };
+  set("t-title", tt.title); set("t-tagline", tt.tagline);
+  set("t-place", tt.placeT); set("t-place-sub", tt.placeSub); set("t-place-label", tt.placeLabel); set("find", tt.find);
+  set("t-season-q", tt.seasonQ); set("t-water-q", tt.waterQ); set("t-wx-manual", tt.wxManualT); set("to-soil", tt.next);
+  set("t-soil", tt.soilT); set("t-soil-sub", tt.soilSub); set("t-soiltype-q", tt.soilTypeQ); set("t-fert-q", tt.fertQ);
+  set("t-exact", tt.exactT); set("t-exact-note", tt.exactNote); set("go", tt.go);
+  set("t-result", tt.result); set("t-advice", tt.advice); set("t-alts", tt.alts); set("change", tt.change);
+  set("share", tt.share); set("copy", tt.copy); set("adv-retry", tt.retry);
+  set("t-check", tt.checkT); set("t-check-sub", tt.checkSub); set("t-check-label", tt.checkLabel); set("check-btn", tt.checkBtn);
+  set("t-ask", tt.askT); set("t-ask-sub", tt.askSub); set("t-ask-label", tt.askLabel); set("ask-btn", tt.askBtn); $("ask-q").placeholder = tt.askPh;
+  set("t-details", tt.detailsT); set("t-disclaimer", tt.disclaimer); set("restart", tt.restart);
+  set("t-sub", tt.sub); $("q").placeholder = tt.placePh;
+  document.querySelectorAll("[data-back]").forEach(b => b.textContent = tt.back);
+  document.querySelectorAll("#langbar button").forEach(b => { const on = b.dataset.lang === l; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  FIELDS.forEach(f => { $("l-" + f).textContent = tt[f][0]; $("h-" + f).textContent = tt[f][1]; refreshSlider(f); });
+  $("step-label").textContent = fmt(tt.stepOf, { n: step, m: 3 });
+  renderOptions(); renderWeather(); setListenLabel();
+  if (lastRes) { renderResults(lastRes); }
+  if (changed) { $("check-out").hidden = true; $("ask-out").hidden = true; }
+  // The advice is written in one language, so a switch on the results step asks for it again.
+  if (changed && step === 3 && lastRes && !busy) { stopSpeech(); busy = true; explain(payload()).then(() => { busy = false; }); }
+}
+function goto(n, moveFocus = true) {
+  step = Math.max(1, Math.min(3, n));
+  $("step-label").textContent = fmt(t().stepOf, { n: step, m: 3 });
+  document.querySelectorAll(".step").forEach(s => s.classList.toggle("on", +s.dataset.step === step));
+  document.querySelectorAll("#steps i").forEach((d, i) => d.classList.toggle("on", i < step));
+  // Step 1 sits under the hero's search card, so returning to it goes to the top; later steps scroll to the sheet.
+  window.scrollTo({ top: step === 1 ? 0 : Math.max(0, $("wizard").getBoundingClientRect().top + scrollY - 12), behavior: "smooth" });
+  if (moveFocus) {
+    if (step === 1) $("q").focus({ preventScroll: true });
+    else { const hd = document.querySelector(".step.on h2"); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } }
+  }
+}
+
+// ---------------- errors and streaming ----------------
+function showErr(id, msg) { const m = $(id + "-msg"); m.textContent = msg; $(id).hidden = false; m.tabIndex = -1; m.focus(); }
+function clearErr(id) { $(id).hidden = true; }
+async function streamPost(path, body, onText) {
+  const ctl = new AbortController(); let timer = setTimeout(() => ctl.abort(), EXPLAIN_IDLE_MS), text = "";
+  try {
+    const r = await post(path, body, ctl.signal);
+    if (!r.ok || !r.body) throw new Error(path + " " + r.status);
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      clearTimeout(timer); timer = setTimeout(() => ctl.abort(), EXPLAIN_IDLE_MS);
+      text += dec.decode(value, { stream: true }); if (!BACKEND_FAIL.test(text)) onText(text);
+    }
+    if (!text.trim() || BACKEND_FAIL.test(text)) throw new Error("no answer");
+    return text;
+  } finally { clearTimeout(timer); }
+}
+const dots = () => { const s = h("span", "dots", t().thinking); return s; };
+
+// ---------------- recommend ----------------
+function setGoBusy(on) {
+  $("go").disabled = on; $("go").setAttribute("aria-busy", on);
+  if (on) $("go").replaceChildren(dots()); else $("go").textContent = t().go;
+}
+async function recommend() {
+  if (busy) return; busy = true;
+  const body = payload(); clearErr("err2"); stopSpeech(); lastAdvice = ""; setGoBusy(true);
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), PREDICT_MS);
+  try {
+    const r = await post("/predict", body, ctl.signal);
+    if (!r.ok) throw new Error("predict " + r.status);
+    lastRes = await r.json();
+  } catch (e) { showErr("err2", failText(e)); setGoBusy(false); busy = false; return; }
+  finally { clearTimeout(timer); }
+  $("check-out").hidden = true; $("ask-out").hidden = true;
+  renderResults(lastRes); goto(3); setGoBusy(false);
+  await explain(body); busy = false;
+}
+$("go").addEventListener("click", recommend);
+
+function altBadge(v) { return h("span", "chip-v " + (v === "good" ? "" : "less"), v === "good" ? t().verdict.good : v === "maybe" ? t().verdict.maybe : t().verdict.less); }
+function renderResults(res) {
+  const tt = t(), [top, ...rest] = res.recommendations, typical = isTypical(), v = top.verdict, unsure = v !== "good";
+  const WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/></svg>';
+  const hero = $("hero"); hero.className = "hero-res"; hero.replaceChildren(
+    h("div", "hero-name", cropName(top.crop)), h("span", "chip-v " + v, tt.verdict[v]),
+    h("p", null, typical ? tt.basisTypical : S.place && S.weather && S.weather.source === "fetched" ? fmt(tt.basisFull, { place: S.place.name }) : tt.basisOwn));
+  if (v === "unsure") { const low = h("p", "low"); low.innerHTML = WARN; low.append(h("span", null, tt.lowConf)); hero.append(low); }
+  $("listen").className = unsure ? "ghost" : "primary";
+  const alts = rest.filter(r => r.confidence >= 0.10);
+  $("t-alts").hidden = $("alts").hidden = !alts.length;
+  $("alts").replaceChildren(...alts.map(r => { const d = h("div", "alt"); d.append(h("b", null, cropName(r.crop)), altBadge(r.verdict)); return d; }));
+  const notes = $("notes"); notes.replaceChildren();
+  if (res.region_filtered) notes.append(h("p", null, fmt(tt.regionOn, { region: res.region })));
+  else if (S.place) notes.append(h("p", null, fmt(tt.regionNone, { state: S.place.admin1 || S.place.name })));
+  if (res.unfiltered_top) notes.append(h("p", null, fmt(tt.regionDropped, { crop: cropName(res.unfiltered_top) })));
+  renderDetails(res); updateShare(res);
+}
+function renderDetails(res) {
+  const tt = t(), box = $("details"); box.replaceChildren();
+  box.append(h("p", "detail-h", tt.detConf));
+  res.recommendations.forEach(r => { const row = h("div", "imp"); const bar = h("div", "bar"), fill = h("i"); fill.dataset.w = Math.round(r.confidence * 100); bar.append(fill);
+    row.append(h("b", null, cropName(r.crop)), bar, h("em", null, Math.round(r.confidence * 100) + "%")); box.append(row); });
+  box.append(h("p", "detail-h", tt.detWhy));
+  const rows = Object.entries(res.importance || {}).sort((a, b) => b[1] - a[1]), max = rows.length ? rows[0][1] : 1;
+  rows.forEach(([f, v]) => { const row = h("div", "imp"), bar = h("div", "bar"), fill = h("i"); fill.dataset.w = Math.round(v / max * 100); bar.append(fill);
+    row.append(h("b", null, tt.imp[f]), bar, h("em", null, Math.round(v * 100) + "%")); box.append(row); });
+  box.append(h("p", "detail-h", tt.detValues));
+  const vals = h("div", "vals"); FIELDS.forEach(f => { vals.append(h("span", null, tt[f][0]), h("span", null, `${res.values[f]} · ${bandOf(f, res.values[f])}`)); }); box.append(vals);
+  const ul = h("ul", "assume"); tt.assume.forEach(a => ul.append(h("li", null, a))); box.append(ul, h("p", "note", tt.detAttr));
+  requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll(".bar i").forEach(b => b.style.width = b.dataset.w + "%")));
+}
+
+// ---------------- advice (recommend mode) ----------------
+function showAdvice(on) { $("t-advice").hidden = $("advice").hidden = !on; }
+async function explain(body) {
+  clearErr("adv-err"); lastAdvice = ""; adviceOk = true; setListenLabel(); $("listen").disabled = true; $("listen-status").textContent = "";
+  showAdvice(true); $("advice").replaceChildren(dots());
+  try {
+    lastAdvice = await streamPost("/explain", { ...body, mode: "recommend" }, txt => { $("advice").textContent = txt; });
+    $("listen").disabled = false;
+  } catch (e) {
+    $("advice").textContent = ""; showErr("adv-err", t().adviceFail); showAdvice(false);
+    lastAdvice = ""; adviceOk = false; setListenLabel(); $("listen").disabled = false;  // never read a half sentence; offer the crop name instead
+  }
+}
+$("adv-retry").addEventListener("click", async () => { if (busy) return; busy = true; await explain(payload()); busy = false; });
+
+// ---------------- share ----------------
+let shareText = "";
+function updateShare(res) {
+  const tt = t(), top = res.recommendations[0];
+  shareText = [`${tt.title}: ${S.place ? S.place.name + ", " : ""}${seasonName(S.season)}`, `${cropName(top.crop)}: ${tt.verdict[top.verdict]}`, tt.shareAdvisory, location.origin].join("\n");
+  $("share").href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+}
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(shareText); }
+  catch (e) { const ta = h("textarea"); ta.value = shareText; document.body.append(ta); ta.select(); try { document.execCommand("copy"); } catch (x) {} ta.remove(); }
+  $("copy").textContent = t().copied; setTimeout(() => { $("copy").textContent = t().copy; }, 2000);
+});
+
+// ---------------- check my crop ----------------
+let checking = false;
+$("check-btn").addEventListener("click", async () => {
+  if (checking) return; checking = true; clearErr("chk-err"); $("check-btn").disabled = true;
+  const crop = $("crop-pick").value, out = $("check-out"), tt = t(), body = { ...payload(), crop };
+  out.hidden = false; out.replaceChildren(h("p", null, tt.checkBtn + "…"));
+  try {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), PREDICT_MS);
+    let s; try { const r = await post("/check", body, ctl.signal); if (!r.ok) throw new Error("check " + r.status); s = await r.json(); } finally { clearTimeout(timer); }
+    out.replaceChildren(h("b", null, cropName(crop)), document.createTextNode(" "), h("span", "chip-v " + s.verdict, tt.checkVerdict[s.verdict]));
+    if (s.in_region === false) out.append(h("p", "note", fmt(tt.notRegion, { region: s.region })));
+    s.factors.filter(f => f.status !== "ok").concat(s.factors.filter(f => f.status === "ok")).forEach(f => {
+      const row = h("div", "row"), left = h("div"), st = h("span", "st " + f.status, tt.st[f.status]);
+      left.append(h("span", null, `${tt[f.feature][0]}: ${f.value}`), h("small", null, fmt(tt.usually, { lo: f.low, hi: f.high }))); row.append(left, st); out.append(row);
+    });
+    const adv = h("div", "advice"); adv.style.marginTop = "10px"; adv.append(dots()); out.append(adv);
+    try { await streamPost("/explain", { ...body, mode: "check" }, txt => { adv.textContent = txt; }); }
+    catch (e) { adv.textContent = tt.adviceFail; }
+  } catch (e) { out.hidden = true; showErr("chk-err", failText(e)); }
+  finally { checking = false; $("check-btn").disabled = false; }
+});
+
+// ---------------- ask a question ----------------
+let asking = false;
+$("askform").addEventListener("submit", async e => {
+  e.preventDefault(); const q = $("ask-q").value.trim(); if (q.length < 2 || asking || !lastRes) return;
+  asking = true; clearErr("ask-err"); $("ask-btn").disabled = true;
+  const out = $("ask-out"); out.hidden = false; out.replaceChildren(dots());
+  try { await streamPost("/ask", { ...payload(), question: q, crop: lastRes.recommendations[0].crop }, txt => { out.textContent = txt; }); }
+  catch (err) { out.hidden = true; showErr("ask-err", t().askFail); }
+  finally { asking = false; $("ask-btn").disabled = false; }
+});
+
+// ---------------- voice playback ----------------
+let speaking = false, adviceOk = true;
+const ICON = {
+  listen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
+};
+function setListenLabel() { const tt = t(), text = speaking ? tt.stop : adviceOk ? tt.listen : tt.listenName; $("listen").innerHTML = ICON[speaking ? "stop" : "listen"]; $("listen").append(h("span", null, text)); }
+// With no advice to read, Listen says the crop name and the verdict word, hedged the same way as the screen.
+function spokenText() {
+  if (lastAdvice) return lastAdvice;
+  const top = lastRes && lastRes.recommendations[0]; if (!top) return "";
+  return `${cropName(top.crop)}. ${t().verdict[top.verdict]}`;
+}
+function stopSpeech() { if ("speechSynthesis" in window) speechSynthesis.cancel(); speaking = false; setListenLabel(); }
+function findVoice() { const code = t().code, voices = speechSynthesis.getVoices(); return voices.find(v => v.lang === code) || voices.find(v => v.lang.startsWith(code.slice(0, 2))); }
+function voiceReady() {
+  if (speechSynthesis.getVoices().length) return Promise.resolve();
+  return new Promise(res => { speechSynthesis.addEventListener("voiceschanged", res, { once: true }); setTimeout(res, 1200); });
+}
+$("listen").addEventListener("click", async () => {
+  if (!("speechSynthesis" in window) || !spokenText()) return;
+  if (speaking) return stopSpeech();
+  await voiceReady();
+  const voice = findVoice();
+  if (!voice) { $("listen-status").textContent = t().novoice; return; }
+  $("listen-status").textContent = "";
+  const u = new SpeechSynthesisUtterance(spokenText()); u.voice = voice; u.lang = voice.lang;
+  u.onend = u.onerror = () => stopSpeech();
+  speaking = true; setListenLabel(); speechSynthesis.speak(u);
+});
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+// ---------------- hero video (17 MB): only where it is worth the data ----------------
+(function heroVideo() {
+  const v = $("hero-video"), c = navigator.connection || {};
+  const wide = matchMedia("(min-width: 900px)").matches, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const slow = c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || "");
+  if (!v || !wide || reduced || slow) return;  // phones, slow links and reduced motion keep the 178 KB poster still
+  const s = document.createElement("source"); s.type = "video/mp4";
+  s.src = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260831_232706_43757be4-2250-4f09-8cd7-23aebbf147ad.mp4";
+  v.append(s); v.preload = "auto"; v.load(); v.play().catch(() => {});
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(v);
+})();
+
+setLang("Telugu"); goto(1, false);
+</script>
+</body>
+</html>

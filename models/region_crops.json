@@ -1,0 +1,90 @@
+{
+  "status": "STARTER LIST (revision 5, 2026-11-07) - found on public web pages, not checked by an agriculture department. Telangana and Andhra Pradesh were reviewed by the project owner; Karnataka (revisions 3 to 5): muskmelon added on the owner's decision; lentil and kidney beans left out; the owner has not yet confirmed the rest of the Karnataka list.",
+  "how_it_works": "For a supported state, crops in 'grown' and 'unconfirmed' can be recommended; every other crop is left out of the recommendations (but 'Check my crop' still evaluates it, with a note). 'unconfirmed' crops are probably grown but the evidence found was weak or only about part of the state. States that are not listed here get no filter: all crops are considered.",
+  "regions": {
+    "Telangana": {
+      "grown": ["rice", "maize", "cotton", "pigeonpeas", "mungbean", "chickpea", "blackgram", "mango", "orange"],
+      "unconfirmed": ["banana", "papaya", "watermelon", "pomegranate", "grapes"]
+    },
+    "Andhra Pradesh": {
+      "grown": ["rice", "maize", "cotton", "mango", "orange", "banana", "papaya", "blackgram", "mungbean", "chickpea", "pigeonpeas", "coconut", "pomegranate"],
+      "unconfirmed": ["coffee", "grapes", "watermelon"]
+    },
+    "Karnataka": {
+      "grown": ["rice", "maize", "cotton", "pigeonpeas", "chickpea", "blackgram", "mungbean", "mango", "banana", "grapes", "pomegranate", "coconut", "papaya"],
+      "unconfirmed": ["coffee", "orange", "watermelon", "muskmelon"]
+    }
+  },
+  "left_out_everywhere": ["apple", "jute", "kidneybeans", "mothbeans", "lentil"],
+  "evidence": {
+    "Telangana": {
+      "rice, maize, cotton, pigeonpeas, mungbean, chickpea, blackgram": "Named as major kharif/rabi crops in state pages and news (paddy area 129.8 lakh acres in 2025-26 per a state planning report).",
+      "mango, orange": "Telangana Perspective Plan for Horticulture 2035: mango is about 74% and sweet orange about 14% of fruit area.",
+      "banana, papaya, grapes": "Same plan lists them for expansion, so they exist but are small. Grapes were reported at about 750 acres statewide.",
+      "watermelon, pomegranate": "Only district statistics pages (for example Rangareddy) exist; no figures seen."
+    },
+    "Andhra Pradesh": {
+      "rice, maize, cotton": "Named as the dominant crops (paddy, maize and cotton about 75% of cropped area in one guide).",
+      "mango, orange, banana, papaya": "Named as leading fruit crops of the state.",
+      "blackgram, mungbean": "ANGRAU outlook reports: Krishna, Guntur, Prakasam (blackgram); Srikakulam, Guntur and others (greengram).",
+      "chickpea, pigeonpeas": "Only a 2004 article (Guntur and Prakasam for Bengal gram, Krishna delta for redgram); old.",
+      "coconut": "Konaseema district holds about half of the state's coconut; the state is about 5% of India's area and 8% of production (parliamentary answer, 2025).",
+      "pomegranate": "Anantapur, Kurnool, Chittoor and Kadapa are the key districts; state production about 262 thousand tonnes in 2024 (CEIC).",
+      "coffee": "Reported only for the Araku valley, so not for the state as a whole.",
+      "grapes, watermelon": "A district-wise grapes series exists for Andhra Pradesh (2006-07 to 2023-24); no figures seen. Watermelon only has statistics pages."
+    },
+    "Karnataka": {
+      "pigeonpeas": "Tur: Kalaburagi holds about 39% of the state's tur area and Bidar about 9% (2022-23 study); Karnataka has about a third of India's tur area.",
+      "chickpea, blackgram": "Chickpea is the main rabi crop on black soils in Kalaburagi and Vijayapura (ICRISAT/ICAR); the Bidar ICAR plan lists rabi bengal gram and kharif blackgram.",
+      "rice, cotton": "General Karnataka crop guides; the state's 2025 kharif target was about 7.9 lakh ha of cotton (Deccan Herald).",
+      "maize": "About 1.15 million ha sown statewide in a Business Standard report (around 2010, so old); Davanagere is the main district, with about 1.7 lakh ha in an older ICAR plan.",
+      "mungbean": "Gadag is named as the main greengram district (older study); the Bidar district profile lists green gram. A Deccan Herald figure of 23.16 lakh ha for green gram looks too large and was not used.",
+      "grapes, pomegranate, banana, coconut, papaya": "Bagalkot is the horticulture hub for these crops (University of Horticultural Sciences page); Chikkaballapur is listed for grape, pomegranate, papaya and banana; Dakshina Kannada for coconut.",
+      "mango": "Listed for Chikkaballapur and near Vijayapura; no state-wide figures seen.",
+      "coffee": "Karnataka produces about 70% of India's coffee, but only in Kodagu, Chikkamagaluru and Hassan (Coffee Board), so it is 'unconfirmed' for the state as a whole.",
+      "orange": "Coorg mandarin has a GI tag (2006) but has shrunk from about 24,000 ha in the 1960s to somewhere between 2,000 and 5,000 ha; grown in Kodagu, Hassan and Chikkamagaluru, often inside coffee estates. Small and regional, so 'unconfirmed'.",
+      "watermelon": "A seller's blog names the Krishna basin (Raichur) and Tungabhadra banks (Ballari) as watermelon zones and two other blog pages disagree on the leading districts; IndiaStat district pages exist but no figures were seen. Weak, so 'unconfirmed'."
+    },
+    "left_out": {
+      "jute": "Grown only in Srikakulam and Vizianagaram (Andhra Pradesh) and shrinking fast: about 694 ha in 2023 per a news report.",
+      "apple, kidneybeans, mothbeans, lentil": "No evidence found for any of the three states (searched again for Karnataka lentil and kidney beans: only index pages, no figures).",
+      "muskmelon (Telangana, Andhra Pradesh)": "IndiaStat pages exist but no figures were seen, so it is left out there. For Karnataka it was added as 'unconfirmed' on the owner's decision (2026-11-07), not on evidence."
+    }
+  },
+  "notes": [
+    "A state-wide list cannot tell districts apart: Anantapur (dry, pomegranate) and Konaseema (coconut) are very different; in Karnataka coffee is only in three hill districts and tur is concentrated in Kalaburagi and Bidar. District-level lists would need district statistics.",
+    "Several sources are news articles, Wikipedia or education blogs and some figures are 5 to 20 years old."
+  ],
+  "sources": [
+    "https://www.etvbharat.com/en/state/telangana-records-highest-paddy-cultivation-during-rabi-in-country-enn26060803103",
+    "https://www.agrifarming.in/agriculture-farming-in-telangana-and-schemes",
+    "https://pjtau.edu.in/?p=3189",
+    "https://deccanchronicle.com/nation/in-other-news/080722/farmers-in-telangana-choose-cotton-over-paddy.html",
+    "https://www.siasat.com/wp-content/uploads/2025/10/Perspective-Planfor-Horticulture-in-Telangana-2035.pdf",
+    "https://www.freshplaza.com/asia/article/9516809/telangana-state-doubles-down-on-grape-cultivation",
+    "https://www.agrifarming.in/district-wise-crop-production-in-andhra-pradesh-major-crops-in-andra-pradesh",
+    "https://angrau.ac.in/downloads/AMIC/OutlookReports/2022/7-Blackgram%20Outlook%20Report%20-%20January%20to%20December%202022.pdf",
+    "https://angrau.ac.in/downloads/AMIC/OutlookReports/2022/8-Greengram%20Outlook%20Report%20-%20January%20to%20December%202022.pdf",
+    "https://www.isas.nus.edu.sg/wp-content/uploads/media/isas_papers/16.pdf",
+    "https://www.business-standard.com/article/economy-policy/coastal-andhra-ryots-shift-priority-to-pulses-104052601080_1.html",
+    "https://konaseema.ap.gov.in/?p=30963",
+    "https://tractorguru.in/web-story/top-5-pomegranate-production-states-in-india",
+    "https://www.deccanchronicle.com/140909/nation-current-affairs/article/anantapur-andhra-pradesh-new-fruit-bowl",
+    "https://ceicdata.com/en/india/production-of-horticulture-crops-in-major-states-fruits-pomegranate",
+    "https://thehansindia.com/andhra-pradesh/area-of-cultivation-of-jute-mesta-crops-falls-drastically-889759",
+    "https://www.indiastatdistricts.com/ANDHRAPRADESH/all-districts/agriculture/watermelon",
+    "https://www.agrifarming.in/agriculture-farming-in-karnataka-cultivation-of-crops",
+    "https://www.deccanherald.com/amp/story/india%2Fkarnataka%2Fcopious-pre-monsoon-rain-early-monsoon-spur-kharif-sowing-3566175",
+    "https://www.agriculturejournal.org/volume13number3/cost-of-cultivation-and-minimum-support-price-a-study-with-reference-to-tur-in-kalaburagi-district/",
+    "https://en.wikipedia.org/wiki/Gulbarga_Tur_Dal",
+    "https://coffeeboard.gov.in/coffee-statistics.html",
+    "https://www.kodagufirst.in/?p=66825",
+    "https://oar.icrisat.org/8424",
+    "https://icar-crida.res.in/CP/Karnataka/UAS,%20Raichur/KA4-Bidar%2031.1.2011.pdf",
+    "https://en.wikipedia.org/wiki/University_of_Horticultural_Sciences,_Bagalkot",
+    "https://www.business-standard.com/article/markets/karnataka-andhra-pradesh-set-to-reap-bumper-maize-crop-110092800005_1.html",
+    "https://icar-crida.res.in/CP/Karnataka/GKVK,%20Bangalore/KAR14-DAVANAGERE%2031.03.2011.pdf",
+    "https://www.organicmandya.com/farming/crops/watermelon-farming-guide/",
+    "https://en.wikipedia.org/wiki/Coorg_orange"
+  ]
+}
