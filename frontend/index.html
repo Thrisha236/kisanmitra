@@ -165,6 +165,19 @@
   .err { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); border: 1.5px solid var(--turmeric-dk); }
   .err p { margin: 0 0 4px; line-height: 1.5; }
   .err p:focus { outline: none; }
+  .srv { margin-left: auto; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.12); font-size: .85rem; color: #111; }
+  .srv.bad { background: #fff3cd; }
+  .skel { display: grid; gap: 10px; padding: 4px 0; }
+  .skel i { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, #ececea 25%, #f6f6f4 50%, #ececea 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+  .skel i:nth-child(2) { width: 85%; } .skel i:nth-child(3) { width: 60%; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel i { animation: none; } }
+  .history { margin-top: 14px; }
+  .history .hh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .history .hh button { width: auto; min-height: 32px; margin: 0; padding: 2px 10px; font-size: .85rem; background: transparent; color: #333; border: 1px solid rgba(0,0,0,.2); }
+  .history .hl { display: grid; gap: 6px; margin-top: 6px; }
+  .history .hl button { margin: 0; min-height: 44px; justify-content: flex-start; text-align: left; font-weight: 500; background: #fff; color: var(--text); border: 1px solid rgba(0,0,0,.14); }
+  .history .hl button:hover { background: #f1f1ef; border-color: #111; }
   .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
 
   @keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -203,6 +216,7 @@
         <svg class="rise" style="--i:0" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2.5 29.5 16 16 29.5 2.5 16 16 2.5Z" stroke="#141414" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9.5 22.5 16 16 22.5 9.5 16 16 9.5Z" fill="#141414"/></svg>
         <span class="rise" style="--i:1" id="t-title"></span>
       </a>
+      <span class="srv" id="srv" role="status" hidden></span>
     </header>
     <div class="stage">
       <div class="badge rise" style="--i:3" id="langbar" role="group" aria-label="Language"></div>
@@ -219,6 +233,10 @@
             <select id="sel-state" aria-label="State"></select>
             <select id="sel-district" aria-label="District" disabled></select>
           </div>
+        </div>
+        <div class="history" id="history" hidden>
+          <div class="hh"><label class="lbl" id="t-hist"></label><button type="button" id="hist-clear"></button></div>
+          <div class="hl" id="hist-list"></div>
         </div>
         <div class="status" id="place-status" role="status"></div>
         <div class="matches" id="matches"></div>
@@ -309,7 +327,7 @@ const T = {
     stepOf: "దశ {n} / {m}", next: "తదుపరి", back: "వెనుకకు", go: "పంటను సూచించు", theme: "లైట్ థీమ్",
     placeT: "కాలం మరియు వాతావరణం", placeSub: "కాలం, నీటి వనరు ఎంచుకోండి. మీ ప్రాంతం వాతావరణం ఇక్కడ కనిపిస్తుంది.",
     sub: "మీ గ్రామం పేరు వెతకండి, కాలం ఎంచుకోండి, నేల గురించి చెప్పండి. ఏ పంట వేయాలో, ఎందుకో మీ భాషలో వివరిస్తాము.",
-    orPick: "లేదా జాబితా నుంచి ఎంచుకోండి", chooseState: "రాష్ట్రం", chooseDistrict: "జిల్లా", states: { "Telangana": "తెలంగాణ", "Andhra Pradesh": "ఆంధ్ర ప్రదేశ్", "Karnataka": "కర్ణాటక" }, placeLabel: "గ్రామం లేదా జిల్లా", find: "వెతుకు", finding: "వెతుకుతున్నాం", pickPlace: "మీ ప్రాంతాన్ని ఎంచుకోండి:",
+    orPick: "లేదా జాబితా నుంచి ఎంచుకోండి", chooseState: "రాష్ట్రం", chooseDistrict: "జిల్లా", states: { "Telangana": "తెలంగాణ", "Andhra Pradesh": "ఆంధ్ర ప్రదేశ్", "Karnataka": "కర్ణాటక" }, srvWake: "సర్వర్ నిద్ర లేస్తోంది, సుమారు 30 సెకన్లు…", srvDown: "సర్వర్ దొరకలేదు. మళ్ళీ ప్రయత్నించండి.", histT: "ఇంతకు ముందు చూసినవి", histClear: "తొలగించు", placeLabel: "గ్రామం లేదా జిల్లా", find: "వెతుకు", finding: "వెతుకుతున్నాం", pickPlace: "మీ ప్రాంతాన్ని ఎంచుకోండి:",
     noPlace: "ఏ ప్రాంతమూ దొరకలేదు. గ్రామం పేరు లేదా దగ్గరి పట్టణం పేరుతో ప్రయత్నించండి.", placePh: "ఉదా: Bidar",
     placeEnglish: "ఈ పేరు తెలుగు అక్షరాలతో దొరకదు. పేరును ఇంగ్లీష్ అక్షరాలతో రాయండి (ఉదా: Bidar).", placeFail: "ప్రాంతాలను వెతకలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి, లేదా వాతావరణం మీరే ఇవ్వండి.",
     seasonQ: "కాలం", seasons: ["ఖరీఫ్ (వానాకాలం)", "రబీ (యాసంగి)", "వేసవి"], months: ["జూన్–అక్టోబర్", "నవంబర్–మార్చి", "ఏప్రిల్–మే"],
@@ -360,7 +378,7 @@ const T = {
     stepOf: "चरण {n} / {m}", next: "आगे", back: "पीछे", go: "फसल सुझाएँ", theme: "लाइट थीम",
     placeT: "सीज़न और मौसम", placeSub: "सीज़न और पानी का स्रोत चुनें। आपके क्षेत्र का मौसम यहाँ दिखेगा।",
     sub: "अपने गाँव का नाम खोजें, सीज़न चुनें और मिट्टी के बारे में बताएँ। हम बताएँगे कि क्या उगाएँ और क्यों, आपकी भाषा में।",
-    orPick: "या सूची से चुनें", chooseState: "राज्य", chooseDistrict: "ज़िला", states: { "Telangana": "तेलंगाना", "Andhra Pradesh": "आंध्र प्रदेश", "Karnataka": "कर्नाटक" }, placeLabel: "गाँव या ज़िला", find: "खोजें", finding: "खोज रहे हैं", pickPlace: "अपना स्थान चुनें:",
+    orPick: "या सूची से चुनें", chooseState: "राज्य", chooseDistrict: "ज़िला", states: { "Telangana": "तेलंगाना", "Andhra Pradesh": "आंध्र प्रदेश", "Karnataka": "कर्नाटक" }, srvWake: "सर्वर जाग रहा है, लगभग 30 सेकंड…", srvDown: "सर्वर नहीं मिला। फिर कोशिश करें।", histT: "पिछली जाँचें", histClear: "हटाएँ", placeLabel: "गाँव या ज़िला", find: "खोजें", finding: "खोज रहे हैं", pickPlace: "अपना स्थान चुनें:",
     noPlace: "कोई स्थान नहीं मिला। गाँव या नज़दीकी कस्बे के नाम से कोशिश करें।", placePh: "जैसे: Bidar",
     placeEnglish: "हिन्दी अक्षरों में नाम नहीं मिला। कृपया नाम अंग्रेज़ी अक्षरों में लिखें (जैसे: Bidar)।", placeFail: "स्थान नहीं खोज पाए। इंटरनेट जाँचें और फिर कोशिश करें, या मौसम खुद दें।",
     seasonQ: "मौसम", seasons: ["खरीफ", "रबी", "गर्मी (जायद)"], months: ["जून–अक्टूबर", "नवंबर–मार्च", "अप्रैल–मई"],
@@ -411,7 +429,7 @@ const T = {
     stepOf: "Step {n} of {m}", next: "Next", back: "Back", go: "Recommend a crop", theme: "Light theme",
     placeT: "Season and weather", placeSub: "Choose the season and how your field gets water. The weather for your place appears here.",
     sub: "Search your village, pick the season and describe your soil. KisanMitra suggests what to grow and explains why, in your language.",
-    orPick: "Or choose from the list", chooseState: "State", chooseDistrict: "District", states: { "Telangana": "Telangana", "Andhra Pradesh": "Andhra Pradesh", "Karnataka": "Karnataka" }, placeLabel: "Village or district", find: "Find", finding: "Searching", pickPlace: "Choose your place:",
+    orPick: "Or choose from the list", chooseState: "State", chooseDistrict: "District", states: { "Telangana": "Telangana", "Andhra Pradesh": "Andhra Pradesh", "Karnataka": "Karnataka" }, srvWake: "Waking up the server, about 30 seconds…", srvDown: "Server not reachable. Please try again.", histT: "Recent checks", histClear: "Clear", placeLabel: "Village or district", find: "Find", finding: "Searching", pickPlace: "Choose your place:",
     noPlace: "No place found. Try the village name, or the nearest town.", placePh: "e.g. Bidar",
     placeEnglish: "Names are not found in Telugu or Hindi letters. Please type the place name in English letters (for example: Bidar).", placeFail: "Could not search places. Check your internet and try again, or enter the weather yourself.",
     seasonQ: "Season", seasons: ["Kharif", "Rabi", "Summer"], months: ["Jun–Oct", "Nov–Mar", "Apr–May"],
@@ -589,6 +607,35 @@ $("sel-district").addEventListener("change", () => {
   pickPlace({ name: x.name, admin2: null, admin1: st, region: st, lat: x.lat, lon: x.lon });
 });
 getJson("/districts").then(d => { DIST = d.states; fillStates(); }).catch(() => {});
+// ---------------- recent checks (kept only in this phone's browser) ----------------
+const HKEY = "km_history", HMAX = 8;
+const loadHist = () => { try { const a = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+function saveHist(rec) {
+  try {
+    const list = loadHist().filter(r => !(r.name === rec.name && r.season === rec.season));
+    list.unshift(rec); localStorage.setItem(HKEY, JSON.stringify(list.slice(0, HMAX)));
+  } catch (e) { /* private mode or storage full: history is a convenience, never required */ }
+  renderHistory();
+}
+function renderHistory() {
+  const list = loadHist(), tt = t(); $("history").hidden = !list.length; if (!list.length) return;
+  $("hist-list").replaceChildren(...list.map(r => {
+    const b = h("button", null, `${r.name} · ${seasonName(r.season)} → ${cropName(r.crop)} (${tt.verdict[r.verdict] || ""})`);
+    b.type = "button";
+    b.addEventListener("click", () => { S.season = r.season; renderOptions(); pickPlace({ name: r.name, admin2: r.admin2, admin1: r.admin1, region: r.region, lat: r.lat, lon: r.lon }); });
+    return b;
+  }));
+}
+$("hist-clear").addEventListener("click", () => { try { localStorage.removeItem(HKEY); } catch (e) {} renderHistory(); });
+
+// ---------------- server status (the free host sleeps when idle) ----------------
+(function serverPill() {
+  const pill = $("srv"); let shown = false;
+  const timer = setTimeout(() => { shown = true; pill.className = "srv"; pill.textContent = t().srvWake; pill.hidden = false; }, 2000);
+  fetch("/health", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; clearTimeout(timer); pill.hidden = true; })
+    .catch(() => { clearTimeout(timer); pill.className = "srv bad"; pill.textContent = t().srvDown; pill.hidden = false; });
+})();
+
 function pickPlace(p) {
   S.place = p; $("matches").replaceChildren(); $("place-status").textContent = ""; $("q").value = p.name;
   loadWeather(true);
@@ -596,7 +643,7 @@ function pickPlace(p) {
 async function loadWeather(scrollToSheet) {
   if (!S.place) return;
   const id = ++wxReq; clearErr("err1");
-  $("wx").hidden = false; $("wx").replaceChildren(h("p", null, t().finding + "…"));
+  $("wx").hidden = false; $("wx").replaceChildren(skeleton(t().finding + "…"));
   try {
     const w = await getJson(`/weather?lat=${S.place.lat}&lon=${S.place.lon}&season=${S.season}`);
     if (id !== wxReq) return;  // a newer lookup (another season or place) replaced this one
@@ -641,7 +688,7 @@ function setLang(l) {
   document.title = tt.title; document.documentElement.lang = tt.code.slice(0, 2);
   const set = (id, v) => { $(id).textContent = v; };
   set("t-title", tt.title); set("t-tagline", tt.tagline);
-  set("t-place", tt.placeT); set("t-place-sub", tt.placeSub); set("t-place-label", tt.placeLabel); set("t-or-pick", tt.orPick); fillStates(); set("find", tt.find);
+  set("t-place", tt.placeT); set("t-place-sub", tt.placeSub); set("t-place-label", tt.placeLabel); set("t-or-pick", tt.orPick); set("t-hist", tt.histT); set("hist-clear", tt.histClear); renderHistory(); fillStates(); set("find", tt.find);
   set("t-season-q", tt.seasonQ); set("t-water-q", tt.waterQ); set("t-wx-manual", tt.wxManualT); set("to-soil", tt.next);
   set("t-soil", tt.soilT); set("t-soil-sub", tt.soilSub); set("t-soiltype-q", tt.soilTypeQ); set("t-fert-q", tt.fertQ);
   set("t-exact", tt.exactT); set("t-exact-note", tt.exactNote); set("go", tt.go);
@@ -692,6 +739,9 @@ async function streamPost(path, body, onText) {
     return text;
   } finally { clearTimeout(timer); }
 }
+function skeleton(label) {
+  const d = h("div", "skel"); d.setAttribute("aria-label", label); d.append(h("i"), h("i"), h("i")); return d;
+}
 const dots = () => { const s = h("span", "dots", t().thinking); return s; };
 
 // ---------------- recommend ----------------
@@ -710,6 +760,8 @@ async function recommend() {
   } catch (e) { showErr("err2", failText(e)); setGoBusy(false); busy = false; return; }
   finally { clearTimeout(timer); }
   $("check-out").hidden = true; $("ask-out").hidden = true;
+  if (S.place) saveHist({ name: S.place.name, admin2: S.place.admin2 || null, admin1: S.place.admin1 || null, region: S.place.region || null,
+    lat: S.place.lat, lon: S.place.lon, season: S.season, crop: lastRes.recommendations[0].crop, verdict: lastRes.recommendations[0].verdict });
   renderResults(lastRes); goto(3); setGoBusy(false);
   await explain(body); busy = false;
 }
@@ -752,7 +804,7 @@ function renderDetails(res) {
 function showAdvice(on) { $("t-advice").hidden = $("advice").hidden = !on; }
 async function explain(body) {
   clearErr("adv-err"); lastAdvice = ""; adviceOk = true; setListenLabel(); $("listen").disabled = true; $("listen-status").textContent = "";
-  showAdvice(true); $("advice").replaceChildren(dots());
+  showAdvice(true); $("advice").replaceChildren(skeleton(t().thinking));
   try {
     lastAdvice = await streamPost("/explain", { ...body, mode: "recommend" }, txt => { $("advice").textContent = txt; });
     $("listen").disabled = false;
