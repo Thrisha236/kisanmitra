@@ -16,8 +16,10 @@
 %-----------------------------------------
 % Editables of the document
 %-----------------------------------------
-\newcommand{\thesistitle}{Gen AI and Cloud Computing Internship at IBM SkillsBuild: KisanMitra, a Rural Crop Advisory Assistant} % Title of the report, change here
-\newcommand{\runtitle}{Gen AI and Cloud Computing Internship at IBM SkillsBuild} % Short title in the page header
+\newcommand{\thesistitle}{KisanMitra: A Rural Crop Advisory Assistant Built with Machine Learning, Generative AI and Cloud Computing} % Title of the report, change here
+\newcommand{\runtitle}{KisanMitra -- Gen AI \& Cloud Computing Internship} % Short title in the page header
+\newcommand{\liveurl}{\textbf{[LIVE URL]}} % TYPE THE RENDER ADDRESS HERE, e.g. \url{https://your-service.onrender.com}
+\newcommand{\thesisguidedesig}{Associate Professor} % Mentor designation shown on the title page
 \newcommand{\thesisauthora}{Thrisha Holkundi  (160124771012)} % Student
 % Single student: the title page, declaration and bonafide certificate list one name.
 \newcommand{\thesisdept}{Artificial Intelligence and Data Science} % Department
@@ -106,6 +108,15 @@
 
 % Sub-Section Customization
 \titleformat{\subsection}{\fontsize{13pt}{13pt} \bfseries}{\thesubsection}{1em}{}
+
+% One topic per page: every numbered section and subsection (except the first one under its parent) starts on a new
+% page, and each is sized to end on that same page.
+\makeatletter
+\let\origsection\section
+\renewcommand{\section}{\@ifstar{\origsection*}{\ifnum\value{section}>0 \clearpage\fi\origsection}}
+\let\origsubsection\subsection
+\renewcommand{\subsection}{\@ifstar{\origsubsection*}{\ifnum\value{subsection}>0 \clearpage\fi\origsubsection}}
+\makeatother
 
 
 % Align the titles of auxiliary content to center
@@ -202,7 +213,7 @@ minus 1.5\fontdimen4\font
 % Main Content
 \mainmatter
 \onehalfspacing
-\fancyhead[L]{\textbf{\runtitle}}
+\fancyhead[L]{\small\itshape\runtitle}
 \fancyfoot[R]{\textbf{Dept. of AI\&DS, CBIT, Hyderabad}}
 \input{weekly.tex}
 \input{Chapters.tex}
