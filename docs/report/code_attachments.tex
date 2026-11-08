@@ -1,10 +1,10 @@
-\chapter{CODE ATTACHMENTS AND PROMPT LOG}
+\chapter{CODE ATTACHMENTS}
 
 The complete code is in the project repository (\texttt{backend/app/main.py}, \texttt{backend/app/weather.py}, \texttt{ml/train.py}, \texttt{ml/robust\_eval.py}, \texttt{frontend/index.html}). The excerpts below are the parts that carry the main ideas.
 
 \section{Verdict Words and Region Filter}
 
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Verdict words and the region filter}]
 # Verdict thresholds: the words on screen always match the numbers behind them.
 GOOD, LOW, CHECK_MAYBE = 0.65, 0.40, 0.15
 
@@ -27,7 +27,7 @@ def top_crops(c, values, k=3):
 
 \section{Five-Season Weather Average}
 
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Windows of the last five complete seasons}]
 SEASONS = {"kharif": (6, 10), "rabi": (11, 3), "summer": (4, 5)}
 SEASONS_AVERAGED = 5   # past seasons averaged
 MIN_SEASONS = 3        # fewer than this and the lookup fails
@@ -53,7 +53,7 @@ def season_windows(season, today, n=SEASONS_AVERAGED):
 
 \section{Noise Augmentation for Robust Training}
 
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={Noise augmentation for robust training}]
 NOISE = {"N": 0.25, "P": 0.25, "K": 0.25, "ph": 0.4,
          "temperature": 2.0, "humidity": 8.0, "rainfall": 0.30}
 RELATIVE = {"N", "P", "K", "rainfall"}  # errors that scale with the value
@@ -76,7 +76,7 @@ final = RandomForestClassifier(n_estimators=150, min_samples_leaf=10,
 
 \section{System Prompts}
 
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}[language=Python, caption={The two system prompts}]
 SYSTEM_PROMPT = (
     "You are KisanMitra, a friendly agriculture advisor for small farmers. "
     "You are given the output of a trained ML model and must explain it in "

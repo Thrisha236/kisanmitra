@@ -16,13 +16,14 @@
 %-----------------------------------------
 % Editables of the document
 %-----------------------------------------
-\newcommand{\thesistitle}{KisanMitra: A Rural Crop Advisory Assistant using Machine Learning and Generative AI} % Title of the Thesis, change here
+\newcommand{\thesistitle}{Gen AI and Cloud Computing Internship at IBM SkillsBuild: KisanMitra, a Rural Crop Advisory Assistant} % Title of the report, change here
+\newcommand{\runtitle}{Gen AI and Cloud Computing Internship at IBM SkillsBuild} % Short title in the page header
 \newcommand{\thesisauthora}{Thrisha Holkundi  (160124771012)} % Student
 % Single student: the title page, declaration and bonafide certificate list one name.
 \newcommand{\thesisdept}{Artificial Intelligence and Data Science} % Department
 \newcommand{\thesisguide}{T. Satya Kiranmai} % Mentor (name only, no designation)
 \newcommand{\internshipcoordinator}{Vasuki Rohini Devi} % Internship Coordinator (name only, no designation)
-\newcommand{\depthod}{Dr.K.Radhika} % Department Head
+\newcommand{\depthod}{Dr. K. Radhika} % Department Head
 % Also, change the graduation year in titlepage and bonafide certificate
 %-----------------------------------------
 
@@ -160,8 +161,7 @@ minus 1.5\fontdimen4\font
 \input{po}
 \input{wk}
 \input{sdg}
-\input{Miniproject}
-\input{mapping}
+\input{internship_course}
 \input{wk_sdg_mapping}
 \input{Declaration}
 \input{bonafide}
@@ -181,6 +181,7 @@ minus 1.5\fontdimen4\font
 \phantomsection
 \doublespacing
 \addcontentsline{toc}{chapter}{TABLE OF CONTENTS}
+\setcounter{tocdepth}{1} % chapters and sections only, as in the college format
 \tableofcontents
 
 % List of Tables Page
@@ -201,6 +202,9 @@ minus 1.5\fontdimen4\font
 % Main Content
 \mainmatter
 \onehalfspacing
+\fancyhead[L]{\textbf{\runtitle}}
+\fancyfoot[R]{\textbf{Dept. of AI\&DS, CBIT, Hyderabad}}
+\input{weekly.tex}
 \input{Chapters.tex}
 
 
@@ -216,10 +220,10 @@ minus 1.5\fontdimen4\font
 
 
 % Change Bibliography to References
-\renewcommand\bibname{BIBILOGRAPHY}
+\renewcommand\bibname{BIBLIOGRAPHY}
 \clearpage
 \phantomsection
-\addcontentsline{toc}{chapter}{BIBILOGRAPHY}
+\addcontentsline{toc}{chapter}{BIBLIOGRAPHY}
 \printbibliography
 
 
