@@ -86,6 +86,7 @@ def main():
         # training row; the test rows stay untouched.
         Xa, ya = augmented(X_tr, y_tr)
         final = RandomForestClassifier(n_estimators=150, min_samples_leaf=10, random_state=42, n_jobs=-1).fit(Xa, ya)
+        final.set_params(n_jobs=1)  # saved with one worker: predictions are single rows
         joblib.dump(final, ROOT / "models" / "crop_model.joblib")
         (ROOT / "models" / "robustness.json").write_text(json.dumps(
             {"noise_sd": NOISE, "note": "relative for N,P,K,rainfall; absolute for the rest", "report": report}, indent=2))

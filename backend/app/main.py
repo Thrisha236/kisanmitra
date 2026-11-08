@@ -56,6 +56,8 @@ SCRIPTS = {"Telugu": "Telugu script", "Hindi": "Devanagari script", "English": "
 
 app = FastAPI(title="KisanMitra")
 model = joblib.load(ROOT / "models" / "crop_model.joblib")
+if hasattr(model, "set_params"):
+    model.set_params(n_jobs=1)  # one request is one row: a thread pool per call only adds delay
 
 _hits: dict[str, deque] = defaultdict(deque)
 
