@@ -1,0 +1,572 @@
+{
+ "Telangana": {
+  "verified": true,
+  "source": "https://www.telangana.gov.in/about/districts/",
+  "districts": [
+   {
+    "name": "Adilabad",
+    "lat": 19.672,
+    "lon": 78.536,
+    "matched": "Adilabad"
+   },
+   {
+    "name": "Bhadradri Kothagudem",
+    "lat": 17.551,
+    "lon": 80.618,
+    "matched": "Kottagūdem"
+   },
+   {
+    "name": "Hanumakonda",
+    "lat": 18.01,
+    "lon": 79.569,
+    "matched": "Hanamkonda"
+   },
+   {
+    "name": "Hyderabad",
+    "lat": 17.384,
+    "lon": 78.456,
+    "matched": "Hyderabad"
+   },
+   {
+    "name": "Jagtial",
+    "lat": 18.795,
+    "lon": 78.917,
+    "matched": "Jagtiāl"
+   },
+   {
+    "name": "Jangaon",
+    "lat": 17.726,
+    "lon": 79.152,
+    "matched": "Jangaon"
+   },
+   {
+    "name": "Jayashankar Bhupalpally",
+    "lat": 18.429,
+    "lon": 79.864,
+    "matched": "Bhupalpally"
+   },
+   {
+    "name": "Jogulamba Gadwal",
+    "lat": 16.235,
+    "lon": 77.796,
+    "matched": "Gadwāl"
+   },
+   {
+    "name": "Kamareddy",
+    "lat": 18.32,
+    "lon": 78.342,
+    "matched": "Kāmāreddi"
+   },
+   {
+    "name": "Karimnagar",
+    "lat": 18.439,
+    "lon": 79.129,
+    "matched": "Karīmnagar"
+   },
+   {
+    "name": "Khammam",
+    "lat": 17.248,
+    "lon": 80.144,
+    "matched": "Khammam"
+   },
+   {
+    "name": "Kumuram Bheem",
+    "lat": 19.359,
+    "lon": 79.284,
+    "matched": "Asifābād"
+   },
+   {
+    "name": "Mahabubabad",
+    "lat": 17.597,
+    "lon": 80.002,
+    "matched": "Mahbūbābād"
+   },
+   {
+    "name": "Mahabubnagar",
+    "lat": 16.744,
+    "lon": 77.986,
+    "matched": "Mahbūbnagar"
+   },
+   {
+    "name": "Mancherial",
+    "lat": 18.871,
+    "lon": 79.429,
+    "matched": "Mancherial"
+   },
+   {
+    "name": "Medak",
+    "lat": 18.045,
+    "lon": 78.261,
+    "matched": "Medak"
+   },
+   {
+    "name": "Medchal-Malkajgiri",
+    "lat": 17.63,
+    "lon": 78.481,
+    "matched": "Medchal"
+   },
+   {
+    "name": "Mulugu",
+    "lat": 18.191,
+    "lon": 79.943,
+    "matched": "Mulugu"
+   },
+   {
+    "name": "Nagarkurnool",
+    "lat": 16.482,
+    "lon": 78.325,
+    "matched": "Nāgar Karnūl"
+   },
+   {
+    "name": "Nalgonda",
+    "lat": 17.054,
+    "lon": 79.267,
+    "matched": "Nalgonda"
+   },
+   {
+    "name": "Narayanpet",
+    "lat": 16.748,
+    "lon": 77.495,
+    "matched": "Nārāyanpet"
+   },
+   {
+    "name": "Nirmal",
+    "lat": 19.097,
+    "lon": 78.344,
+    "matched": "Nirmal"
+   },
+   {
+    "name": "Nizamabad",
+    "lat": 18.672,
+    "lon": 78.099,
+    "matched": "Nizāmābād"
+   },
+   {
+    "name": "Peddapalli",
+    "lat": 18.614,
+    "lon": 79.374,
+    "matched": "Peddapalli"
+   },
+   {
+    "name": "Rajanna Sircilla",
+    "lat": 18.389,
+    "lon": 78.81,
+    "matched": "Sirsilla"
+   },
+   {
+    "name": "Rangareddy",
+    "lat": 17.252,
+    "lon": 78.418,
+    "matched": "Shamshabad"
+   },
+   {
+    "name": "Sangareddy",
+    "lat": 17.625,
+    "lon": 78.087,
+    "matched": "Sangāreddi"
+   },
+   {
+    "name": "Siddipet",
+    "lat": 18.105,
+    "lon": 78.849,
+    "matched": "Siddipet"
+   },
+   {
+    "name": "Suryapet",
+    "lat": 17.141,
+    "lon": 79.62,
+    "matched": "Suriāpet"
+   },
+   {
+    "name": "Vikarabad",
+    "lat": 17.338,
+    "lon": 77.904,
+    "matched": "Vikārābād"
+   },
+   {
+    "name": "Wanaparthy",
+    "lat": 16.367,
+    "lon": 78.069,
+    "matched": "Wanparti"
+   },
+   {
+    "name": "Warangal",
+    "lat": 18.0,
+    "lon": 79.583,
+    "matched": "Warangal"
+   },
+   {
+    "name": "Yadadri Bhuvanagiri",
+    "lat": 17.515,
+    "lon": 78.886,
+    "matched": "Bhongīr"
+   }
+  ]
+ },
+ "Andhra Pradesh": {
+  "verified": false,
+  "source": "https://en.wikipedia.org/wiki/List_of_districts_of_Andhra_Pradesh",
+  "districts": [
+   {
+    "name": "Alluri Sitharama Raju",
+    "lat": 18.078,
+    "lon": 82.66,
+    "matched": "Pāderu"
+   },
+   {
+    "name": "Anakapalli",
+    "lat": 17.691,
+    "lon": 83.004,
+    "matched": "Anakapalle"
+   },
+   {
+    "name": "Ananthapuramu",
+    "lat": 14.678,
+    "lon": 77.608,
+    "matched": "Anantapur"
+   },
+   {
+    "name": "Annamayya",
+    "lat": 14.057,
+    "lon": 78.751,
+    "matched": "Rayachoti"
+   },
+   {
+    "name": "Bapatla",
+    "lat": 15.904,
+    "lon": 80.467,
+    "matched": "Bāpatla"
+   },
+   {
+    "name": "Chittoor",
+    "lat": 13.211,
+    "lon": 79.096,
+    "matched": "Chittoor"
+   },
+   {
+    "name": "East Godavari",
+    "lat": 17.005,
+    "lon": 81.778,
+    "matched": "Rajahmundry"
+   },
+   {
+    "name": "Eluru",
+    "lat": 16.713,
+    "lon": 81.104,
+    "matched": "Eluru"
+   },
+   {
+    "name": "Guntur",
+    "lat": 16.3,
+    "lon": 80.457,
+    "matched": "Guntur"
+   },
+   {
+    "name": "Kakinada",
+    "lat": 16.96,
+    "lon": 82.238,
+    "matched": "Kākināda"
+   },
+   {
+    "name": "Konaseema",
+    "lat": 16.579,
+    "lon": 82.006,
+    "matched": "Amalāpuram"
+   },
+   {
+    "name": "Krishna",
+    "lat": 16.187,
+    "lon": 81.139,
+    "matched": "Machilipatnam"
+   },
+   {
+    "name": "Kurnool",
+    "lat": 15.829,
+    "lon": 78.036,
+    "matched": "Kurnool"
+   },
+   {
+    "name": "Markapuram",
+    "lat": 15.746,
+    "lon": 77.935,
+    "matched": "Mārkāpuram"
+   },
+   {
+    "name": "Nandyal",
+    "lat": 15.478,
+    "lon": 78.484,
+    "matched": "Nandyāl"
+   },
+   {
+    "name": "NTR",
+    "lat": 16.507,
+    "lon": 80.647,
+    "matched": "Vijayawada"
+   },
+   {
+    "name": "Palnadu",
+    "lat": 16.235,
+    "lon": 80.049,
+    "matched": "Narasaraopet"
+   },
+   {
+    "name": "Parvathipuram Manyam",
+    "lat": 18.517,
+    "lon": 83.205,
+    "matched": "Sālūr"
+   },
+   {
+    "name": "Polavaram",
+    "lat": 17.248,
+    "lon": 81.644,
+    "matched": "Polavaram"
+   },
+   {
+    "name": "Prakasam",
+    "lat": 15.504,
+    "lon": 80.045,
+    "matched": "Ongole"
+   },
+   {
+    "name": "Nellore",
+    "lat": 14.45,
+    "lon": 79.987,
+    "matched": "Nellore"
+   },
+   {
+    "name": "Sri Sathya Sai",
+    "lat": 14.165,
+    "lon": 77.812,
+    "matched": "Puttaparthi"
+   },
+   {
+    "name": "Srikakulam",
+    "lat": 18.299,
+    "lon": 83.898,
+    "matched": "Srikakulam"
+   },
+   {
+    "name": "Tirupati",
+    "lat": 13.636,
+    "lon": 79.42,
+    "matched": "Tirupati"
+   },
+   {
+    "name": "Visakhapatnam",
+    "lat": 17.68,
+    "lon": 83.202,
+    "matched": "Visakhapatnam"
+   },
+   {
+    "name": "Vizianagaram",
+    "lat": 18.117,
+    "lon": 83.411,
+    "matched": "Vizianagaram"
+   },
+   {
+    "name": "West Godavari",
+    "lat": 16.541,
+    "lon": 81.523,
+    "matched": "Bhimavaram"
+   },
+   {
+    "name": "YSR Kadapa",
+    "lat": 14.48,
+    "lon": 78.823,
+    "matched": "Kadapa"
+   }
+  ]
+ },
+ "Karnataka": {
+  "verified": true,
+  "source": "https://karnataka.gov.in/district/en",
+  "districts": [
+   {
+    "name": "Bagalkot",
+    "lat": 16.187,
+    "lon": 75.696,
+    "matched": "Bagalkot"
+   },
+   {
+    "name": "Ballari",
+    "lat": 15.142,
+    "lon": 76.924,
+    "matched": "Ballari"
+   },
+   {
+    "name": "Belagavi",
+    "lat": 15.852,
+    "lon": 74.504,
+    "matched": "Belagavi"
+   },
+   {
+    "name": "Bengaluru Rural",
+    "lat": 13.295,
+    "lon": 77.538,
+    "matched": "Doddaballapura"
+   },
+   {
+    "name": "Bengaluru Urban",
+    "lat": 12.972,
+    "lon": 77.594,
+    "matched": "Bengaluru"
+   },
+   {
+    "name": "Bidar",
+    "lat": 17.908,
+    "lon": 77.515,
+    "matched": "Bidar"
+   },
+   {
+    "name": "Chamarajanagar",
+    "lat": 11.923,
+    "lon": 76.939,
+    "matched": "Chamrajnagar"
+   },
+   {
+    "name": "Chikkaballapura",
+    "lat": 13.401,
+    "lon": 78.052,
+    "matched": "Chintamani"
+   },
+   {
+    "name": "Chikkamagaluru",
+    "lat": 13.322,
+    "lon": 75.774,
+    "matched": "Chikkamagaluru"
+   },
+   {
+    "name": "Chitradurga",
+    "lat": 14.223,
+    "lon": 76.4,
+    "matched": "Chitradurga"
+   },
+   {
+    "name": "Dakshina Kannada",
+    "lat": 12.917,
+    "lon": 74.856,
+    "matched": "Mangaluru"
+   },
+   {
+    "name": "Davanagere",
+    "lat": 14.467,
+    "lon": 75.927,
+    "matched": "Davangere"
+   },
+   {
+    "name": "Dharwad",
+    "lat": 15.46,
+    "lon": 75.008,
+    "matched": "Dharwad"
+   },
+   {
+    "name": "Gadag",
+    "lat": 15.43,
+    "lon": 75.63,
+    "matched": "Gadag"
+   },
+   {
+    "name": "Hassan",
+    "lat": 13.007,
+    "lon": 76.096,
+    "matched": "Hassan"
+   },
+   {
+    "name": "Haveri",
+    "lat": 14.794,
+    "lon": 75.404,
+    "matched": "Hāveri"
+   },
+   {
+    "name": "Kalaburagi",
+    "lat": 17.336,
+    "lon": 76.838,
+    "matched": "Kalaburagi"
+   },
+   {
+    "name": "Kodagu",
+    "lat": 12.426,
+    "lon": 75.738,
+    "matched": "Madikeri"
+   },
+   {
+    "name": "Kolar",
+    "lat": 13.138,
+    "lon": 78.13,
+    "matched": "Kolār"
+   },
+   {
+    "name": "Koppal",
+    "lat": 15.345,
+    "lon": 76.155,
+    "matched": "Koppal"
+   },
+   {
+    "name": "Mandya",
+    "lat": 12.522,
+    "lon": 76.897,
+    "matched": "Mandya"
+   },
+   {
+    "name": "Mysuru",
+    "lat": 12.298,
+    "lon": 76.639,
+    "matched": "Mysuru"
+   },
+   {
+    "name": "Raichur",
+    "lat": 16.205,
+    "lon": 77.356,
+    "matched": "Rāichūr"
+   },
+   {
+    "name": "Ramanagara",
+    "lat": 12.651,
+    "lon": 77.207,
+    "matched": "Channapatna"
+   },
+   {
+    "name": "Shivamogga",
+    "lat": 13.932,
+    "lon": 75.568,
+    "matched": "Shivamogga"
+   },
+   {
+    "name": "Tumakuru",
+    "lat": 13.341,
+    "lon": 77.102,
+    "matched": "Tumakuru"
+   },
+   {
+    "name": "Udupi",
+    "lat": 13.335,
+    "lon": 74.746,
+    "matched": "Udupi"
+   },
+   {
+    "name": "Uttara Kannada",
+    "lat": 14.814,
+    "lon": 74.13,
+    "matched": "Karwar"
+   },
+   {
+    "name": "Vijayanagara",
+    "lat": 15.27,
+    "lon": 76.387,
+    "matched": "Hosapete"
+   },
+   {
+    "name": "Vijayapura",
+    "lat": 16.824,
+    "lon": 75.715,
+    "matched": "Bijapur"
+   },
+   {
+    "name": "Yadgir",
+    "lat": 16.77,
+    "lon": 77.138,
+    "matched": "Yadgir"
+   }
+  ]
+ }
+}

@@ -88,6 +88,9 @@
   input[type=search], input[type=text], select { font: inherit; width: 100%; min-height: 48px; padding: 8px 14px; color: var(--text); background: #fff; border: 1.5px solid var(--border); border-radius: 12px; }
   input::placeholder { color: #6b6b6b; }
   .searchrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .pickrow { margin-top: 12px; }
+  .pickgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .pickgrid { grid-template-columns: 1fr; } }
   .searchrow button { width: auto; margin: 0; min-height: 48px; }
   .matches { display: grid; gap: 6px; margin: 10px 0 0; }
   .matches button { margin: 0; min-height: 48px; justify-content: flex-start; text-align: left; font-weight: 500; background: #fff; color: var(--text); border: 1px solid rgba(0,0,0,.14); }
@@ -210,6 +213,13 @@
           <label class="lbl" for="q" id="t-place-label"></label>
           <div class="searchrow"><input type="search" id="q" maxlength="60" enterkeyhint="search"><button type="submit" class="primary" id="find"></button></div>
         </form>
+        <div class="pickrow">
+          <label class="lbl" id="t-or-pick" for="sel-state"></label>
+          <div class="pickgrid">
+            <select id="sel-state" aria-label="State"></select>
+            <select id="sel-district" aria-label="District" disabled></select>
+          </div>
+        </div>
         <div class="status" id="place-status" role="status"></div>
         <div class="matches" id="matches"></div>
       </div>
@@ -299,13 +309,13 @@ const T = {
     stepOf: "దశ {n} / {m}", next: "తదుపరి", back: "వెనుకకు", go: "పంటను సూచించు", theme: "లైట్ థీమ్",
     placeT: "కాలం మరియు వాతావరణం", placeSub: "కాలం, నీటి వనరు ఎంచుకోండి. మీ ప్రాంతం వాతావరణం ఇక్కడ కనిపిస్తుంది.",
     sub: "మీ గ్రామం పేరు వెతకండి, కాలం ఎంచుకోండి, నేల గురించి చెప్పండి. ఏ పంట వేయాలో, ఎందుకో మీ భాషలో వివరిస్తాము.",
-    placeLabel: "గ్రామం లేదా జిల్లా", find: "వెతుకు", finding: "వెతుకుతున్నాం", pickPlace: "మీ ప్రాంతాన్ని ఎంచుకోండి:",
+    orPick: "లేదా జాబితా నుంచి ఎంచుకోండి", chooseState: "రాష్ట్రం", chooseDistrict: "జిల్లా", states: { "Telangana": "తెలంగాణ", "Andhra Pradesh": "ఆంధ్ర ప్రదేశ్", "Karnataka": "కర్ణాటక" }, placeLabel: "గ్రామం లేదా జిల్లా", find: "వెతుకు", finding: "వెతుకుతున్నాం", pickPlace: "మీ ప్రాంతాన్ని ఎంచుకోండి:",
     noPlace: "ఏ ప్రాంతమూ దొరకలేదు. గ్రామం పేరు లేదా దగ్గరి పట్టణం పేరుతో ప్రయత్నించండి.", placePh: "ఉదా: Bidar",
     placeEnglish: "ఈ పేరు తెలుగు అక్షరాలతో దొరకదు. పేరును ఇంగ్లీష్ అక్షరాలతో రాయండి (ఉదా: Bidar).", placeFail: "ప్రాంతాలను వెతకలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి, లేదా వాతావరణం మీరే ఇవ్వండి.",
     seasonQ: "కాలం", seasons: ["ఖరీఫ్ (వానాకాలం)", "రబీ (యాసంగి)", "వేసవి"], months: ["జూన్–అక్టోబర్", "నవంబర్–మార్చి", "ఏప్రిల్–మే"],
     waterQ: "మీ పొలానికి నీరు (ఐచ్ఛికం)", waters: ["వాన నీరే", "బోరు లేదా కాలువ"],
     wxFor: "{place} వాతావరణం, {season}", wxLine: "{t} °C · తేమ {h}% · నెలకు {r} మి.మీ వర్షం", wxRain7: "రాబోయే 7 రోజుల్లో వర్షం: {mm} మి.మీ",
-    wxWindow: "{a} నుండి {b} వరకు సగటు", wxClamp: "కొన్ని విలువలు మా మోడల్‌కు తెలిసిన పరిధికి వెలుపల ఉన్నాయి, అందుకే సర్దుబాటు చేశాం.",
+    wxWindow: "గత {n} సీజన్ల సగటు ({a}–{b})", wxVar: "వర్షం సంవత్సరాన్ని బట్టి నెలకు {lo} నుండి {hi} మి.మీ. మధ్య మారింది", wxClamp: "కొన్ని విలువలు మా మోడల్‌కు తెలిసిన పరిధికి వెలుపల ఉన్నాయి, అందుకే సర్దుబాటు చేశాం.",
     wxFail: "వాతావరణం తేలేకపోయాం. ఇంటర్నెట్ చూడండి, లేదా మీరే ఇవ్వండి.", wxManualT: "వాతావరణం నేనే ఇస్తాను", wxMine: "మీరు ఇచ్చిన వాతావరణం",
     needWx: "ముందు మీ ప్రాంతాన్ని వెతకండి, లేదా వాతావరణం మీరే ఇవ్వండి.",
     regionOn: "{region}లో సాధారణంగా పండించే పంటలే చూపిస్తున్నాం (ప్రాథమిక జాబితా, ధృవీకరించలేదు).",
@@ -330,7 +340,7 @@ const T = {
     askLabel: "మీ ప్రశ్న", askPh: "మీ ప్రశ్న రాయండి", askBtn: "అడుగు", askFail: "ఇప్పుడు జవాబు ఇవ్వలేకపోయాం. కొంచెం తర్వాత ప్రయత్నించండి.",
     detailsT: "వివరాలు (తెలుసుకోవాలనుకునేవారికి)", detConf: "మోడల్ నమ్మకం", detWhy: "సాధారణంగా ఏ విలువలు ముఖ్యం", detValues: "వాడిన విలువలు",
     assume: [
-      "వాతావరణం: ఎంచుకున్న కాలంలో గత సంవత్సరపు సగటు (Open-Meteo). వర్షం అంటే నెలకు సగటు మి.మీ.",
+      "వాతావరణం: ఎంచుకున్న కాలంలో గత 5 సీజన్ల సగటు (Open-Meteo). వర్షం అంటే నెలకు సగటు మి.మీ.",
       "నేల: మీ మాటలను డేటాసెట్ ఆధారంగా సంఖ్యలుగా మార్చాం. ఇవి అంచనాలు మాత్రమే.",
       "పంటల జాబితా: ప్రాథమికమైనది, వ్యవసాయ శాఖ ధృవీకరించలేదు.",
       "మోడల్: 2,200 నమూనాల డేటాపై శిక్షణ పొందింది, మీ జిల్లాలో పరీక్షించలేదు."
@@ -350,13 +360,13 @@ const T = {
     stepOf: "चरण {n} / {m}", next: "आगे", back: "पीछे", go: "फसल सुझाएँ", theme: "लाइट थीम",
     placeT: "सीज़न और मौसम", placeSub: "सीज़न और पानी का स्रोत चुनें। आपके क्षेत्र का मौसम यहाँ दिखेगा।",
     sub: "अपने गाँव का नाम खोजें, सीज़न चुनें और मिट्टी के बारे में बताएँ। हम बताएँगे कि क्या उगाएँ और क्यों, आपकी भाषा में।",
-    placeLabel: "गाँव या ज़िला", find: "खोजें", finding: "खोज रहे हैं", pickPlace: "अपना स्थान चुनें:",
+    orPick: "या सूची से चुनें", chooseState: "राज्य", chooseDistrict: "ज़िला", states: { "Telangana": "तेलंगाना", "Andhra Pradesh": "आंध्र प्रदेश", "Karnataka": "कर्नाटक" }, placeLabel: "गाँव या ज़िला", find: "खोजें", finding: "खोज रहे हैं", pickPlace: "अपना स्थान चुनें:",
     noPlace: "कोई स्थान नहीं मिला। गाँव या नज़दीकी कस्बे के नाम से कोशिश करें।", placePh: "जैसे: Bidar",
     placeEnglish: "हिन्दी अक्षरों में नाम नहीं मिला। कृपया नाम अंग्रेज़ी अक्षरों में लिखें (जैसे: Bidar)।", placeFail: "स्थान नहीं खोज पाए। इंटरनेट जाँचें और फिर कोशिश करें, या मौसम खुद दें।",
     seasonQ: "मौसम", seasons: ["खरीफ", "रबी", "गर्मी (जायद)"], months: ["जून–अक्टूबर", "नवंबर–मार्च", "अप्रैल–मई"],
     waterQ: "खेत में पानी (वैकल्पिक)", waters: ["सिर्फ़ बारिश", "बोरवेल या नहर"],
     wxFor: "{place} का मौसम, {season}", wxLine: "{t} °C · नमी {h}% · {r} मि.मी. बारिश प्रति माह", wxRain7: "अगले 7 दिनों में बारिश: {mm} मि.मी.",
-    wxWindow: "औसत: {a} से {b}", wxClamp: "कुछ मान हमारे मॉडल की जानी हुई सीमा से बाहर थे, इसलिए समायोजित किए गए।",
+    wxWindow: "पिछले {n} सीज़न का औसत ({a}–{b})", wxVar: "बारिश साल के हिसाब से प्रति माह {lo} से {hi} मि.मी. के बीच रही", wxClamp: "कुछ मान हमारे मॉडल की जानी हुई सीमा से बाहर थे, इसलिए समायोजित किए गए।",
     wxFail: "मौसम नहीं मिल पाया। इंटरनेट जाँचें, या खुद दें।", wxManualT: "मौसम मैं खुद दूँगा", wxMine: "आपका दिया मौसम",
     needWx: "पहले अपना स्थान खोजें, या मौसम खुद दें।",
     regionOn: "सिर्फ़ {region} में आम तौर पर उगाई जाने वाली फसलें दिखा रहे हैं (शुरुआती सूची, पुष्टि नहीं)।",
@@ -381,7 +391,7 @@ const T = {
     askLabel: "आपका सवाल", askPh: "अपना सवाल लिखें", askBtn: "पूछें", askFail: "अभी जवाब नहीं दे पाए। थोड़ी देर बाद कोशिश करें।",
     detailsT: "विवरण (जिज्ञासुओं के लिए)", detConf: "मॉडल का भरोसा", detWhy: "आम तौर पर कौन से मान ज़रूरी हैं", detValues: "इस्तेमाल किए गए मान",
     assume: [
-      "मौसम: चुने हुए मौसम का पिछले साल का औसत (Open-Meteo)। वर्षा यानी प्रति माह औसत मि.मी.",
+      "मौसम: चुने हुए सीज़न के पिछले 5 सीज़न का औसत (Open-Meteo)। वर्षा यानी प्रति माह औसत मि.मी.",
       "मिट्टी: आपके शब्दों को डेटासेट के आधार पर संख्याओं में बदला गया। ये अनुमान हैं।",
       "फसल सूची: शुरुआती सूची है, कृषि विभाग से पुष्टि नहीं।",
       "मॉडल: 2,200 नमूनों के डेटा पर प्रशिक्षित, आपके ज़िले में परखा नहीं गया।"
@@ -401,13 +411,13 @@ const T = {
     stepOf: "Step {n} of {m}", next: "Next", back: "Back", go: "Recommend a crop", theme: "Light theme",
     placeT: "Season and weather", placeSub: "Choose the season and how your field gets water. The weather for your place appears here.",
     sub: "Search your village, pick the season and describe your soil. KisanMitra suggests what to grow and explains why, in your language.",
-    placeLabel: "Village or district", find: "Find", finding: "Searching", pickPlace: "Choose your place:",
+    orPick: "Or choose from the list", chooseState: "State", chooseDistrict: "District", states: { "Telangana": "Telangana", "Andhra Pradesh": "Andhra Pradesh", "Karnataka": "Karnataka" }, placeLabel: "Village or district", find: "Find", finding: "Searching", pickPlace: "Choose your place:",
     noPlace: "No place found. Try the village name, or the nearest town.", placePh: "e.g. Bidar",
     placeEnglish: "Names are not found in Telugu or Hindi letters. Please type the place name in English letters (for example: Bidar).", placeFail: "Could not search places. Check your internet and try again, or enter the weather yourself.",
     seasonQ: "Season", seasons: ["Kharif", "Rabi", "Summer"], months: ["Jun–Oct", "Nov–Mar", "Apr–May"],
     waterQ: "Water for your field (optional)", waters: ["Rain only", "Borewell or canal"],
     wxFor: "Weather for {place}, {season}", wxLine: "{t} °C · {h}% humidity · {r} mm rain per month", wxRain7: "Rain expected in the next 7 days: {mm} mm",
-    wxWindow: "Average from {a} to {b}", wxClamp: "Some values were outside the range our model knows, so they were adjusted.",
+    wxWindow: "Average of the last {n} seasons ({a}–{b})", wxVar: "Rainfall varied between {lo} and {hi} mm per month from year to year", wxClamp: "Some values were outside the range our model knows, so they were adjusted.",
     wxFail: "Could not get the weather. Check your internet, or enter it yourself.", wxManualT: "Enter weather myself", wxMine: "Weather you entered",
     needWx: "Find your place first, or enter the weather yourself.",
     regionOn: "Showing only crops commonly grown in {region} (starter list, not verified).",
@@ -432,7 +442,7 @@ const T = {
     askLabel: "Your question", askPh: "Type your question", askBtn: "Ask", askFail: "Could not answer right now. Please try again in a while.",
     detailsT: "Details (for the curious)", detConf: "Model confidence", detWhy: "Which values matter most in general", detValues: "Values used",
     assume: [
-      "Weather: the average of last year for the chosen season (Open-Meteo). Rainfall means mm per month on average.",
+      "Weather: the average of the last 5 seasons for the chosen season (Open-Meteo). Rainfall means mm per month on average.",
       "Soil: your words were turned into numbers using the training data. These are estimates only.",
       "Crop list: a starter list, not checked by an agriculture department.",
       "Model: trained on 2,200 records and not tested in your district."
@@ -558,6 +568,27 @@ $("placeform").addEventListener("submit", async e => {
     });
   } catch (err) { $("place-status").textContent = t().placeFail; }
 });
+// State and district lists come from the official lists in models/districts.json (served by /districts).
+let DIST = {};
+function fillStates() {
+  const st = $("sel-state"), keep = st.value, tt = t();
+  st.replaceChildren(h("option", null, tt.chooseState)); st.firstChild.value = "";
+  Object.keys(DIST).forEach(k => { const o = h("option", null, tt.states[k] || k); o.value = k; st.append(o); });
+  st.value = keep && DIST[keep] ? keep : "";
+  const d = $("sel-district"), dkeep = d.value;
+  d.replaceChildren(h("option", null, tt.chooseDistrict)); d.firstChild.value = "";
+  const list = DIST[st.value]?.districts || [];
+  list.forEach((x, i) => { const o = h("option", null, x.name); o.value = i; d.append(o); });
+  d.disabled = !list.length; d.value = dkeep !== "" && list[+dkeep] ? dkeep : "";
+}
+$("sel-state").addEventListener("change", () => { $("sel-district").value = ""; fillStates(); });
+$("sel-district").addEventListener("change", () => {
+  const st = $("sel-state").value, x = DIST[st]?.districts[+$("sel-district").value]; if (!x) return;
+  if (S.weather && S.weather.source === "fetched") { wxReq++; S.weather = null; S.place = null; renderWeather(); }
+  $("matches").replaceChildren(); clearErr("err1");
+  pickPlace({ name: x.name, admin2: null, admin1: st, region: st, lat: x.lat, lon: x.lon });
+});
+getJson("/districts").then(d => { DIST = d.states; fillStates(); }).catch(() => {});
 function pickPlace(p) {
   S.place = p; $("matches").replaceChildren(); $("place-status").textContent = ""; $("q").value = p.name;
   loadWeather(true);
@@ -588,7 +619,11 @@ function renderWeather() {
     h("b", null, fmt(tt.wxFor, { place: S.place.name, season: seasonName(S.season) })),
     h("p", null, fmt(tt.wxLine, { t: w.temperature, h: w.humidity, r: w.rainfall })));
   if (w.rain_next7 != null) box.append(h("p", null, fmt(tt.wxRain7, { mm: w.rain_next7 })));
-  box.append(h("p", "small", fmt(tt.wxWindow, { a: w.window_start, b: w.window_end })));
+  box.append(h("p", "small", fmt(tt.wxWindow, { n: w.seasons || 1, a: w.window_start.slice(0, 4), b: w.window_end.slice(0, 4) })));
+  if (w.by_season && w.by_season.length > 1) {  // how far one year can be from the average
+    const rain = w.by_season.map(s => s.rainfall);
+    box.append(h("p", "small", fmt(tt.wxVar, { lo: Math.min(...rain), hi: Math.max(...rain) })));
+  }
   if (w.clamped && w.clamped.length) box.append(h("p", "small", `${tt.wxClamp} (${w.clamped.map(f => `${tt[f][0]}: ${w.raw[f]} → ${w[f]}`).join(", ")})`));
   const p = S.place;
   box.append(h("p", "small", p.region ? fmt(tt.regionOn, { region: p.region }) : fmt(tt.regionNone, { state: p.admin1 || p.name })));
@@ -606,7 +641,7 @@ function setLang(l) {
   document.title = tt.title; document.documentElement.lang = tt.code.slice(0, 2);
   const set = (id, v) => { $(id).textContent = v; };
   set("t-title", tt.title); set("t-tagline", tt.tagline);
-  set("t-place", tt.placeT); set("t-place-sub", tt.placeSub); set("t-place-label", tt.placeLabel); set("find", tt.find);
+  set("t-place", tt.placeT); set("t-place-sub", tt.placeSub); set("t-place-label", tt.placeLabel); set("t-or-pick", tt.orPick); fillStates(); set("find", tt.find);
   set("t-season-q", tt.seasonQ); set("t-water-q", tt.waterQ); set("t-wx-manual", tt.wxManualT); set("to-soil", tt.next);
   set("t-soil", tt.soilT); set("t-soil-sub", tt.soilSub); set("t-soiltype-q", tt.soilTypeQ); set("t-fert-q", tt.fertQ);
   set("t-exact", tt.exactT); set("t-exact-note", tt.exactNote); set("go", tt.go);

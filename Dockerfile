@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ backend/
 COPY frontend/ frontend/
 COPY models/crop_model.joblib models/crop_model.joblib
-COPY models/soil_map.json models/crop_profiles.json models/region_crops.json models/
+COPY models/soil_map.json models/crop_profiles.json models/region_crops.json models/districts.json models/
 
 # Run as a non-root user.
 RUN useradd --create-home appuser

@@ -88,6 +88,9 @@ CROPS = [str(c) for c in model.classes_]
 SOIL_MAP = json.loads((ROOT / "models" / "soil_map.json").read_text())
 PROFILES = json.loads((ROOT / "models" / "crop_profiles.json").read_text())
 REGIONS = json.loads((ROOT / "models" / "region_crops.json").read_text())["regions"]
+# Official district lists with a map point each (built by ml/build_districts.py); the map point is only used to fetch weather.
+DISTRICTS = {st: {"verified": v["verified"], "districts": [{"name": d["name"], "lat": d["lat"], "lon": d["lon"]} for d in v["districts"]]}
+             for st, v in json.loads((ROOT / "models" / "districts.json").read_text(encoding="utf-8")).items()}
 
 
 class Conditions(BaseModel):
@@ -317,6 +320,11 @@ def ask_prompt(c: Conditions, values: dict) -> str:
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/districts")
+def districts():
+    return {"states": DISTRICTS}
 
 
 @app.get("/places", dependencies=GEO_LIMITS)

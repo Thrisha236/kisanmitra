@@ -1,0 +1,83 @@
+{
+  "noise_sd": {
+    "N": 0.25,
+    "P": 0.25,
+    "K": 0.25,
+    "ph": 0.4,
+    "temperature": 2.0,
+    "humidity": 8.0,
+    "rainfall": 0.3
+  },
+  "note": "relative for N,P,K,rainfall; absolute for the rest",
+  "report": {
+    "rf_clean": {
+      "clean test": {
+        "accuracy": 0.9955,
+        "top3": 1.0,
+        "brier": 0.0196,
+        "ece": 0.0533,
+        "mean_confidence": 0.942
+      },
+      "noisy test": {
+        "accuracy": 0.7159,
+        "top3": 0.925,
+        "brier": 0.4242,
+        "ece": 0.1226,
+        "mean_confidence": 0.593
+      },
+      "very noisy test (2x)": {
+        "accuracy": 0.4386,
+        "top3": 0.7295,
+        "brier": 0.7172,
+        "ece": 0.06,
+        "mean_confidence": 0.458
+      }
+    },
+    "rf_noise": {
+      "clean test": {
+        "accuracy": 0.9886,
+        "top3": 1.0,
+        "brier": 0.0609,
+        "ece": 0.1326,
+        "mean_confidence": 0.856
+      },
+      "noisy test": {
+        "accuracy": 0.8091,
+        "top3": 0.9864,
+        "brier": 0.3004,
+        "ece": 0.1665,
+        "mean_confidence": 0.652
+      },
+      "very noisy test (2x)": {
+        "accuracy": 0.5045,
+        "top3": 0.8045,
+        "brier": 0.6164,
+        "ece": 0.0949,
+        "mean_confidence": 0.5
+      }
+    },
+    "rf_noise_cal": {
+      "clean test": {
+        "accuracy": 0.9864,
+        "top3": 1.0,
+        "brier": 0.0387,
+        "ece": 0.1236,
+        "mean_confidence": 0.864
+      },
+      "noisy test": {
+        "accuracy": 0.8114,
+        "top3": 0.975,
+        "brier": 0.2667,
+        "ece": 0.0722,
+        "mean_confidence": 0.771
+      },
+      "very noisy test (2x)": {
+        "accuracy": 0.5205,
+        "top3": 0.7682,
+        "brier": 0.6579,
+        "ece": 0.1386,
+        "mean_confidence": 0.642
+      }
+    }
+  }
+}

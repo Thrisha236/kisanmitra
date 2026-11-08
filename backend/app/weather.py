@@ -7,6 +7,7 @@ import json
 import re
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from functools import lru_cache
 
@@ -83,15 +84,24 @@ def search_places(query: str, count: int = 5) -> list[dict]:
     return []
 
 
-def season_window(season: str, today: date) -> tuple[date, date]:
-    """The most recent complete occurrence of the season that the archive already covers."""
+SEASONS_AVERAGED = 5  # how many past seasons are averaged, so one odd year does not decide the answer
+MIN_SEASONS = 3       # with fewer seasons than this the average is not trusted and the lookup fails
+
+
+def season_windows(season: str, today: date, n: int = SEASONS_AVERAGED) -> list[tuple[date, date]]:
+    """The n most recent complete occurrences of the season that the archive already covers, newest first."""
     first, last = SEASONS[season]
-    for start_year in (today.year, today.year - 1, today.year - 2):
+    windows: list[tuple[date, date]] = []
+    for start_year in range(today.year, today.year - n - 2, -1):
         end_year = start_year + (1 if last < first else 0)
         start, end = date(start_year, first, 1), date(end_year, last, calendar.monthrange(end_year, last)[1])
         if end <= today - timedelta(days=ARCHIVE_LAG_DAYS):
-            return start, end
-    raise UpstreamError("no completed season window found")
+            windows.append((start, end))
+            if len(windows) == n:
+                break
+    if not windows:
+        raise UpstreamError("no completed season window found")
+    return windows
 
 
 def _clamp(name: str, value: float, clamped: list[str]) -> float:
@@ -101,9 +111,7 @@ def _clamp(name: str, value: float, clamped: list[str]) -> float:
     return min(max(value, lo), hi)
 
 
-@lru_cache(maxsize=256)
-def _stats(lat: float, lon: float, season: str, today: date) -> dict:
-    start, end = season_window(season, today)
+def _one_season(lat: float, lon: float, start: date, end: date) -> dict:
     arch = _get(ARCHIVE, {
         "latitude": lat, "longitude": lon, "start_date": start.isoformat(), "end_date": end.isoformat(),
         "daily": "temperature_2m_mean,precipitation_sum", "hourly": "relative_humidity_2m", "timezone": "auto",
@@ -114,13 +122,39 @@ def _stats(lat: float, lon: float, season: str, today: date) -> dict:
     if not temps or not hum:
         raise UpstreamError("archive returned no data")
     days = (end - start).days + 1
-    result = {
+    return {
+        "year": start.year,
         "temperature": sum(temps) / len(temps),
         "humidity": sum(hum) / len(hum),
         # Total rain divided by the number of months in the window: the model's "rainfall" is read as mm per month.
         "rainfall": sum(rain) / (days / 30.44),
-        "window_start": start.isoformat(),
-        "window_end": end.isoformat(),
+        "start": start, "end": end,
+    }
+
+
+@lru_cache(maxsize=256)
+def _stats(lat: float, lon: float, season: str, today: date) -> dict:
+    windows = season_windows(season, today)
+    ok: list[dict] = []
+    with ThreadPoolExecutor(max_workers=len(windows)) as pool:  # the lookups run side by side, so five cost about one
+        for fut in [pool.submit(_one_season, lat, lon, s, e) for s, e in windows]:
+            try:
+                ok.append(fut.result())
+            except (UpstreamError, KeyError):
+                pass  # one failed year is tolerated while enough others remain
+    if len(ok) < min(MIN_SEASONS, len(windows)):
+        raise UpstreamError("too few seasons returned data")
+    mean = lambda key: sum(s[key] for s in ok) / len(ok)
+    result = {
+        "temperature": mean("temperature"),
+        "humidity": mean("humidity"),
+        "rainfall": mean("rainfall"),
+        "window_start": min(s["start"] for s in ok).isoformat(),
+        "window_end": max(s["end"] for s in ok).isoformat(),
+        "seasons": len(ok),
+        # Per-season figures show how much the weather varies from year to year.
+        "by_season": sorted(({"year": s["year"], "temperature": round(s["temperature"], 1), "humidity": round(s["humidity"]),
+                              "rainfall": round(s["rainfall"])} for s in ok), key=lambda d: d["year"], reverse=True),
     }
     try:
         fc = _get(FORECAST, {"latitude": lat, "longitude": lon, "daily": "precipitation_sum", "forecast_days": 7, "timezone": "auto"})
@@ -142,5 +176,7 @@ def weather_for(lat: float, lon: float, season: str, today: date | None = None) 
         "rain_next7": raw["rain_next7"],
         "window_start": raw["window_start"],
         "window_end": raw["window_end"],
+        "seasons": raw["seasons"],
+        "by_season": raw["by_season"],
         "season": season,
     }
