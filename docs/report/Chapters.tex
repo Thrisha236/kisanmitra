@@ -39,7 +39,7 @@ The internship was the \textbf{BharatCares -- IBM SkillsBuild Gen AI and Cloud C
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.88\textwidth]{fig_timeline.png}
+    \includegraphics[width=0.90\textwidth]{fig_timeline.png}
     \caption{Internship timeline: orientation, five masterclasses, project submission and completion}
     \label{fig:timeline}
 \end{figure}
@@ -85,7 +85,7 @@ To design, build and deploy a free, safe, multilingual web application that reco
 
 \section{Organisation of the Report}
 
-Chapter 2 describes the training received during the internship. Chapter 3 surveys the literature and identifies the gaps the project addresses. Chapter 4 presents the system design: architecture, technical approach, data and model files, and the logic of the recommendation. Chapter 5 describes the implementation with screenshots. Chapter 6 reports testing and evaluation. Chapter 7 covers deployment. Chapter 8 discusses the results and the course outcomes achieved, and Chapter 9 concludes with limitations and future work. Appendix A lists key code and a summary of the prompt log.
+Chapter 2 describes the training received during the internship. Chapter 3 surveys the literature and identifies the gaps the project addresses. Chapter 4 presents the system design: architecture, technical approach, data and model files, and the logic of the recommendation. Chapter 5 describes the implementation with screenshots and the deployment on Render. Chapter 6 reports testing and evaluation. Chapter 7 discusses the results and the course outcomes achieved, and Chapter 8 concludes with limitations and future work. Appendix A lists key code and a summary of the prompt log.
 
 %==========================================================
 \chapter{TRAINING UNDERTAKEN}
@@ -119,7 +119,7 @@ The internship began with an orientation on 22 June 2026, followed by five live 
     \label{tab:sessions}
 \end{table}
 
-\clearpage
+\topicspace{2.1}
 \section{Self-Paced Learning on IBM SkillsBuild}
 
 The learning plan introduced artificial intelligence, machine learning and generative AI concepts, prompt engineering techniques, working with AI-assisted development tools, and cloud deployment, and carries an IBM badge. It is registered under the sponsoring organisation and tracked on the programme dashboard. Completing it was a condition for the certificate. The knowledge gained was used directly in the project: the choice of a trained model for the decision and a language model only for the explanation follows from understanding what each can and cannot do.
@@ -324,7 +324,7 @@ The crop model is trained on the Kaggle Crop Recommendation Dataset \cite{kaggle
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.74\textwidth]{architecture.png}
+    \includegraphics[width=0.60\textwidth]{architecture.png}
     \caption{KisanMitra system architecture}
     \label{fig:arch}
 \end{figure}
@@ -346,7 +346,7 @@ The crop model is trained on the Kaggle Crop Recommendation Dataset \cite{kaggle
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.58\textwidth]{fig_approach.png}
+    \includegraphics[width=0.50\textwidth]{fig_approach.png}
     \caption{Technical approach: from a place and a season to advice in the farmer's language}
     \label{fig:approach}
 \end{figure}
@@ -382,7 +382,7 @@ The crop model is trained on the Kaggle Crop Recommendation Dataset \cite{kaggle
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{fig_sequence.png}
+    \includegraphics[width=0.94\textwidth]{fig_sequence.png}
     \caption{Sequence of one recommendation, end to end}
     \label{fig:sequence}
 \end{figure}
@@ -393,7 +393,7 @@ The crop model is trained on the Kaggle Crop Recommendation Dataset \cite{kaggle
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{fig_datafiles.png}
+    \includegraphics[width=0.74\textwidth]{fig_datafiles.png}
     \caption{Where the data and model files come from}
     \label{fig:datafiles}
 \end{figure}
@@ -583,7 +583,7 @@ The application was built in the style the internship calls vibe coding: I descr
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.78\textwidth]{screen_home.jpg}
+    \includegraphics[width=0.56\textwidth]{screen_home.jpg}
     \caption{Home screen: language switch, place search and the State and District lists}
     \label{fig:home}
 \end{figure}
@@ -594,7 +594,7 @@ The application was built in the style the internship calls vibe coding: I descr
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.78\textwidth]{screen_result.jpg}
+    \includegraphics[width=0.56\textwidth]{screen_result.jpg}
     \caption{Result screen: verdict in words and streamed advice (farmer-entered soil values)}
     \label{fig:result}
 \end{figure}
@@ -604,6 +604,10 @@ The application was built in the style the internship calls vibe coding: I descr
 \section{Languages, Voice and Weak Connections}
 
 The interface and the advice come in Telugu (the default), Hindi and English. The translations were written with the AI tool and need review by native speakers. The Listen button uses the voices installed in the browser. For weak connections, grey placeholders appear while the weather and the advice load, a short message appears if the server takes more than two seconds to answer (the free host sleeps when idle), and the last eight checks are kept in the browser so a farmer can return to them without typing again. If the advice cannot be produced, the crop suggestions are still shown and a plain message offers a retry.
+
+\section{Deployment on Render}
+
+KisanMitra is deployed on Render \cite{renderdocs}. It runs as one Docker container (slim Python image, non-root user, health check at \texttt{/health}) built from a private GitHub repository by a \texttt{render.yaml} blueprint on the free plan, and the Gemini key is kept only as a Render setting.
 
 %==========================================================
 \chapter{TESTING AND EVALUATION}
@@ -679,14 +683,14 @@ The interface and the advice come in Telugu (the default), Hindi and English. Th
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.62\textwidth]{class_balance.png}
+    \includegraphics[width=0.50\textwidth]{class_balance.png}
     \caption{Class balance: 100 rows per crop}
     \label{fig:balance}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.58\textwidth]{correlation.png}
+    \includegraphics[width=0.42\textwidth]{correlation.png}
     \caption{Correlation between the seven inputs}
     \label{fig:corr}
 \end{figure}
@@ -716,7 +720,7 @@ The interface and the advice come in Telugu (the default), Hindi and English. Th
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.68\textwidth]{model_comparison.png}
+    \includegraphics[width=0.50\textwidth]{model_comparison.png}
     \caption{Cross-validation and test accuracy of the three models}
     \label{fig:models}
 \end{figure}
@@ -725,14 +729,14 @@ The interface and the advice come in Telugu (the default), Hindi and English. Th
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{feature_importance.png}
+    \includegraphics[width=0.50\textwidth]{feature_importance.png}
     \caption{Feature importance of the Random Forest trained on clean data}
     \label{fig:importance}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{confusion_matrix.png}
+    \includegraphics[width=0.40\textwidth]{confusion_matrix.png}
     \caption{Confusion matrix of the Random Forest on the test rows}
     \label{fig:confusion}
 \end{figure}
@@ -762,7 +766,7 @@ The interface and the advice come in Telugu (the default), Hindi and English. Th
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.66\textwidth]{robustness_new.png}
+    \includegraphics[width=0.52\textwidth]{robustness_new.png}
     \caption{Accuracy under input errors, for the two training methods}
     \label{fig:robust}
 \end{figure}
@@ -827,53 +831,6 @@ The interface and the advice come in Telugu (the default), Hindi and English. Th
     \caption{Defects found by testing and how they were fixed}
     \label{tab:defects}
 \end{table}
-
-%==========================================================
-\chapter{DEPLOYMENT}
-
-\section{Containerisation}
-
-The application is packaged as one Docker image based on a slim Python 3.12 image. It installs the pinned requirements, copies the backend, the page, the model and four small data files, and runs the service as a non-root user. The container reads its port from the \texttt{PORT} environment variable and exposes a health check at \texttt{/health}. The image (788 MB) was built and run locally before deployment: the page, the place search, the weather, the state filter, the advice in three languages and the refusal of doses were all verified inside the container, and no key was inside the image.
-
-\section{Continuous Deployment on Render}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\textwidth]{fig_deploy.png}
-    \caption{Deployment pipeline from GitHub to Render}
-    \label{fig:deploy}
-\end{figure}
-
-\noindent Figure~\ref{fig:deploy} shows the pipeline. The code is kept in a private GitHub repository. A \texttt{render.yaml} blueprint describes the web service: Docker runtime, free plan, the Singapore region (closest to India), and the health-check path \texttt{/health} \cite{renderdocs}. Render builds the Dockerfile and serves the container over HTTPS. \textbf{The application is deployed on Render and is live at \liveurl.} The free plan puts the service to sleep after fifteen minutes of inactivity, so the first request can take about half a minute; the page then shows a status message.
-
-\section{Configuration and Secrets}
-
-\begin{table}[H]
-    \centering
-    \small
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{|p{3.2cm}|p{3.6cm}|p{5.4cm}|}
-        \hline
-        \textbf{Setting} & \textbf{Where it lives} & \textbf{Notes} \\
-        \hline
-        \texttt{LLM\_API\_KEY} & Render dashboard (runtime) & Server only; never in the image or repository \\
-        \hline
-        \texttt{PORT} & Set by Render & The service listens on this port \\
-        \hline
-        \texttt{GEMINI\_MODELS} & Optional environment setting & Order of the Gemini fallback chain; default in the code \\
-        \hline
-        Service settings & \texttt{render.yaml} & Docker runtime, free plan, Singapore, health check \\
-        \hline
-    \end{tabular}
-    \caption{Deployment configuration}
-    \label{tab:config}
-\end{table}
-
-\noindent The Gemini key is typed into the Render dashboard only; the blueprint marks it as a setting that is asked for when the service is created. The free Gemini and Open-Meteo plans have usage limits, which the rate limits protect.
-
-\section{Relation to the AWS Deployment Step}
-
-The deployment masterclass taught deployment on AWS. The same Docker image, which reads its port from the environment, can run on AWS or on Render. Render was used for the live deployment because its free tier involves no billing risk for a student project, in line with the aim of doing the whole project at no cost; the mentor is asked to confirm this choice.
 
 %==========================================================
 \chapter{RESULTS AND DISCUSSION}

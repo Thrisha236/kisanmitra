@@ -18,7 +18,6 @@
 %-----------------------------------------
 \newcommand{\thesistitle}{KisanMitra: A Rural Crop Advisory Assistant Built with Machine Learning, Generative AI and Cloud Computing} % Title of the report, change here
 \newcommand{\runtitle}{KisanMitra -- Gen AI \& Cloud Computing Internship} % Short title in the page header
-\newcommand{\liveurl}{\textbf{[LIVE URL]}} % TYPE THE RENDER ADDRESS HERE, e.g. \url{https://your-service.onrender.com}
 \newcommand{\thesisguidedesig}{Associate Professor} % Mentor designation shown on the title page
 \newcommand{\thesisauthora}{Thrisha Holkundi  (160124771012)} % Student
 % Single student: the title page, declaration and bonafide certificate list one name.
@@ -109,13 +108,19 @@
 % Sub-Section Customization
 \titleformat{\subsection}{\fontsize{13pt}{13pt} \bfseries}{\thesubsection}{1em}{}
 
-% One topic per page: every numbered section and subsection (except the first one under its parent) starts on a new
-% page, and each is sized to end on that same page.
+% Every topic is covered on one page and never split: a numbered section moves whole to the next page when the space left
+% on the current page is smaller than the topic's height (heights.tex holds the measured height of each topic).
+\usepackage{needspace}
+\newif\ifmeasuremode
+\ifdefined\MeasureFlag\measuremodetrue\fi
 \makeatletter
+\IfFileExists{heights.tex}{\input{heights.tex}}{}
+\newcommand{\topicspace}[1]{%
+  \ifmeasuremode\clearpage\else
+    \@ifundefined{th@#1}{\Needspace{7cm}}{\expandafter\expandafter\expandafter\Needspace\expandafter\expandafter\expandafter{\csname th@#1\endcsname}}%
+  \fi}
 \let\origsection\section
-\renewcommand{\section}{\@ifstar{\origsection*}{\ifnum\value{section}>0 \clearpage\fi\origsection}}
-\let\origsubsection\subsection
-\renewcommand{\subsection}{\@ifstar{\origsubsection*}{\ifnum\value{subsection}>0 \clearpage\fi\origsubsection}}
+\renewcommand{\section}{\@ifstar{\origsection*}{\ifnum\value{section}>0 \topicspace{\thechapter.\the\numexpr\value{section}+1\relax}\fi\origsection}}
 \makeatother
 
 
@@ -190,7 +195,7 @@ minus 1.5\fontdimen4\font
 % Table of Contents Page
 \clearpage
 \phantomsection
-\doublespacing
+\onehalfspacing
 \addcontentsline{toc}{chapter}{TABLE OF CONTENTS}
 \setcounter{tocdepth}{1} % chapters and sections only, as in the college format
 \tableofcontents
@@ -198,14 +203,14 @@ minus 1.5\fontdimen4\font
 % List of Tables Page
 \clearpage
 \phantomsection
-\doublespacing
+\onehalfspacing
 \addcontentsline{toc}{chapter}{LIST OF TABLES}
 \listoftables
 
 % List of Figures Page
 \clearpage
 \phantomsection
-\doublespacing
+\onehalfspacing
 \addcontentsline{toc}{chapter}{LIST OF FIGURES}
 \listoffigures
 
