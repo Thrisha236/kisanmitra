@@ -1,0 +1,10 @@
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\chapter*{ABSTRACT}
+Small farmers in Telangana, Andhra Pradesh and Karnataka often choose their crop by habit, because advice that fits their own field, season and language is hard to get. This report describes KisanMitra, a free web assistant that recommends a crop and explains the reason in Telugu, Hindi or English. The farmer picks a district or village, a season, the water available and a plain-words description of the soil. The system then fetches the average temperature, humidity and rainfall of the last five matching seasons from Open-Meteo and passes seven values (nitrogen, phosphorus, potassium, pH, temperature, humidity and rainfall) to a Random Forest trained on the public Kaggle Crop Recommendation dataset of 2,200 rows and 22 crops.
+
+The model chooses the crop; the Google Gemini language model only explains the model's answer, under a safety rule that forbids fertiliser or pesticide doses. Results are shown in words (good fit, maybe, not sure) and are limited to crops commonly grown in the farmer's state. On held-out data the model reaches 98.9\% accuracy. Because the live app feeds the model estimated values, the model was also tested with realistic input errors: a forest trained only on clean data fell to 71.6\% accuracy, and training with noisy copies raised it to 80.9\%. The application runs in a Docker container with rate limits, keeps its API key out of the code, and is prepared for free deployment on Render. The work applies the topics of the IBM SkillsBuild Gen AI and Cloud Computing internship (prompt engineering, AI application development, APIs and deployment) to a rural problem.
+\\
+
+\textit{Keywords} : Crop recommendation, Random Forest, Generative AI, Gemini, Multilingual interface, Rural AI, Prompt engineering
